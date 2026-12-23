@@ -1,0 +1,120 @@
+import React, { useState } from "react";
+import { Link, NavLink } from "react-router-dom";
+import { useSite } from "../context/SiteContext.jsx";
+
+const NAV_ITEMS = [
+  { to: "/", label: "Home", end: true },
+  { to: "/tracks", label: "Tracks" },
+  { to: "/schedule", label: "Schedule" },
+  { to: "/sponsors", label: "Sponsors" },
+  { to: "/team", label: "Team & People" },
+  { to: "/rules", label: "Rules" },
+  { to: "/contact", label: "Contact" },
+];
+
+export default function Navbar() {
+  const { config, openWaitlist } = useSite();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [logoErr, setLogoErr] = useState(false);
+  const ev = config.event || {};
+
+  const close = () => setMenuOpen(false);
+
+  const renderCTA = (mobile = false) =>
+    ev.registrationOpen && ev.registrationUrl ? (
+      <a
+        className={`btn btn-primary ${mobile ? "" : "btn-sm btn-hide-sm"}`}
+        href={ev.registrationUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={mobile ? { justifyContent: "center", marginTop: 8 } : undefined}
+        onClick={close}
+      >
+        Register Now <span aria-hidden="true">↗</span>
+      </a>
+    ) : (
+      <button
+        type="button"
+        className={`btn btn-primary ${mobile ? "" : "btn-sm btn-hide-sm"}`}
+        style={mobile ? { justifyContent: "center", marginTop: 8 } : undefined}
+        onClick={() => {
+          close();
+          openWaitlist();
+        }}
+      >
+        {mobile ? "Get Notified When Registration Opens ↗" : "Notify Me ↗"}
+      </button>
+    );
+
+  return (
+    <>
+      <header className="site-header">
+        <div className="nav-inner">
+          <Link className="brand" to="/" aria-label="HackAstra 1.0 home" onClick={close}>
+            <span className="brand-crest">
+              {logoErr ? (
+                <span style={{ fontFamily: '"Titan One",sans-serif', fontSize: "0.7rem", color: "var(--wine)", lineHeight: 1 }}>
+                  HA
+                </span>
+              ) : (
+                <img src="/assets/img/logo.jpg" alt="HackAstra 1.0 logo" onError={() => setLogoErr(true)} />
+              )}
+            </span>
+            <span className="brand-text">
+              HackAstra <i>1.0</i>
+            </span>
+          </Link>
+
+          <nav aria-label="Primary navigation">
+            <ul className="nav-links">
+              {NAV_ITEMS.map((item) => (
+                <li key={item.to}>
+                  <NavLink to={item.to} end={item.end} className={({ isActive }) => (isActive ? "active" : "")}>
+                    {item.label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="nav-actions">
+            {renderCTA(false)}
+            <button
+              type="button"
+              className="nav-toggle"
+              aria-label="Toggle menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((v) => !v)}
+            >
+              {menuOpen ? "✕" : "☰"}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {menuOpen && (
+        <div className="mobile-nav" onClick={(e) => e.target === e.currentTarget && close()}>
+          <div className="mobile-nav-panel">
+            {NAV_ITEMS.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) => (isActive ? "active" : "")}
+                onClick={close}
+              >
+                <span>{item.label}</span>
+                <span>→</span>
+              </NavLink>
+            ))}
+            <NavLink to="/admin" onClick={close}>
+              <span>Admin Portal</span>
+              <span>🔒</span>
+            </NavLink>
+            {renderCTA(true)}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
