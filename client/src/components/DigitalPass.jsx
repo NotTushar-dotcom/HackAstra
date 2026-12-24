@@ -14,6 +14,8 @@ export default function DigitalPass({
 }) {
   const { config, showToast } = useSite();
   const ticketRef = useRef(null);
+  const rafRef = useRef(0);
+  const rectRef = useRef(null);
   const [qrUrl, setQrUrl] = useState("");
   const [downloading, setDownloading] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -46,23 +48,40 @@ export default function DigitalPass({
     };
   }, [verifyFullUrl]);
 
-  /* Interactive 3D tilt + holographic foil sheen */
+  useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
+
+  const canTilt = () =>
+    typeof window !== "undefined" &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  const handleEnter = () => {
+    if (!canTilt() || !ticketRef.current) return;
+    rectRef.current = ticketRef.current.getBoundingClientRect();
+  };
+
+  /* Interactive 3D tilt + holographic foil sheen (rAF-throttled, desktop only) */
   const handleMove = (e) => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const el = ticketRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const px = x / rect.width;
-    const py = y / rect.height;
-    el.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
-    el.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
-    el.style.setProperty("--rx", `${((0.5 - py) * 7).toFixed(2)}deg`);
-    el.style.setProperty("--ry", `${((px - 0.5) * 9).toFixed(2)}deg`);
+    if (!canTilt() || !ticketRef.current) return;
+    const x = e.clientX;
+    const y = e.clientY;
+    cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      const el = ticketRef.current;
+      if (!el) return;
+      const rect = rectRef.current || el.getBoundingClientRect();
+      const px = Math.min(1, Math.max(0, (x - rect.left) / rect.width));
+      const py = Math.min(1, Math.max(0, (y - rect.top) / rect.height));
+      el.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+      el.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+      el.style.setProperty("--rx", `${((0.5 - py) * 7).toFixed(2)}deg`);
+      el.style.setProperty("--ry", `${((px - 0.5) * 9).toFixed(2)}deg`);
+    });
   };
 
   const handleLeave = () => {
+    cancelAnimationFrame(rafRef.current);
+    rectRef.current = null;
     const el = ticketRef.current;
     if (!el) return;
     el.style.setProperty("--rx", "0deg");
@@ -125,8 +144,9 @@ export default function DigitalPass({
       <div
         ref={ticketRef}
         className={`pass-ticket state-${state}`}
-        onMouseMove={handleMove}
-        onMouseLeave={handleLeave}
+        onPointerEnter={handleEnter}
+        onPointerMove={handleMove}
+        onPointerLeave={handleLeave}
       >
         {/* LEFT — Main Ticket Body */}
         <div className="pass-main">

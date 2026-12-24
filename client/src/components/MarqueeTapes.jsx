@@ -1,26 +1,36 @@
-import React from "react";
+import React, { memo, useMemo } from "react";
 import { useSite } from "../context/SiteContext.jsx";
 
-export default function MarqueeTapes() {
-  const { config } = useSite();
-  const top = config.marquees?.top || ["KURUKSHETRA OF CODE", "विचार से हकीकत तक"];
-  const bottom = config.marquees?.bottom || ["24 HOURS", "BUILD", "INNOVATE", "SHIP"];
+const DEFAULT_TOP = ["KURUKSHETRA OF CODE", "विचार से हकीकत तक"];
+const DEFAULT_BOTTOM = ["24 HOURS", "BUILD", "INNOVATE", "SHIP"];
 
-  const renderTrack = (items) => {
-    const repeated = [...items, ...items, ...items, ...items];
-    const loop = [...repeated, ...repeated];
-    return loop.map((text, idx) => (
+function buildLoop(items) {
+  const repeated = [...items, ...items, ...items, ...items];
+  return [...repeated, ...repeated];
+}
+
+function MarqueeTapes() {
+  const { config } = useSite();
+  const topItems = config.marquees?.top || DEFAULT_TOP;
+  const bottomItems = config.marquees?.bottom || DEFAULT_BOTTOM;
+
+  const topLoop = useMemo(() => buildLoop(topItems), [topItems]);
+  const bottomLoop = useMemo(() => buildLoop(bottomItems), [bottomItems]);
+
+  const renderTrack = (loop) =>
+    loop.map((text, idx) => (
       <React.Fragment key={idx}>
         <span>{text}</span>
         <span className="st">✦</span>
       </React.Fragment>
     ));
-  };
 
   return (
     <div className="tapes" aria-hidden="true">
-      <div className="tape t1"><div>{renderTrack(top)}</div></div>
-      <div className="tape t2"><div>{renderTrack(bottom)}</div></div>
+      <div className="tape t1"><div>{renderTrack(topLoop)}</div></div>
+      <div className="tape t2"><div>{renderTrack(bottomLoop)}</div></div>
     </div>
   );
 }
+
+export default memo(MarqueeTapes);

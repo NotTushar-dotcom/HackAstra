@@ -165,8 +165,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   height: var(--nav-h);
   display: flex;
   align-items: center;
-  background: rgba(59, 8, 13, 0.92);
-  backdrop-filter: blur(12px);
+  background: rgba(59, 8, 13, 0.96);
+  backdrop-filter: blur(6px);
   border-bottom: 3px solid var(--gold);
   box-shadow: 0 6px 24px rgba(24, 12, 7, 0.45);
 }
@@ -292,7 +292,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   font-family: "Titan One", sans-serif; font-size: 0.85rem; letter-spacing: 0.1em;
   transform: rotate(-0.55deg); box-shadow: 0 3px 0 rgba(24, 12, 7, 0.35), 0 8px 14px rgba(0, 0, 0, 0.32);
 }
-.tape > div { display: flex; flex: none; align-items: center; animation: tape-run 42s linear infinite; }
+.tape > div { display: flex; flex: none; align-items: center; will-change: transform; backface-visibility: hidden; animation: tape-run 42s linear infinite; }
 .tape span { flex: none; padding-inline: 0.8em; }
 .tape .st { padding-inline: 0.1em; opacity: 0.8; }
 .tape.t1 { background: var(--cream); color: var(--wine); }
@@ -451,6 +451,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .footer-grid { grid-template-columns: 1fr; }
   .span-2-desktop { grid-column: span 1; }
   .nav-actions .btn-hide-sm { display: none; }
+  /* Avoid full-screen GPU backdrop blur readbacks while scrolling on phones */
+  .site-header, .mobile-nav, .modal-backdrop { backdrop-filter: none; }
+  .site-header { background: rgba(59, 8, 13, 0.98); }
+  .mobile-nav { background: rgba(24, 12, 7, 0.82); }
+  .modal-backdrop { background: rgba(24, 12, 7, 0.88); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

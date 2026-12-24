@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { memo, useMemo, useState } from "react";
 
 function starPolygon(n, ro, ri) {
   const pts = [];
@@ -10,7 +10,7 @@ function starPolygon(n, ro, ri) {
   return `polygon(${pts.join(",")})`;
 }
 
-export default function SunburstEmblem() {
+function SunburstEmblem() {
   const [logoErr, setLogoErr] = useState(false);
   const [viErr, setViErr] = useState(false);
   const [chErr, setChErr] = useState(false);
@@ -59,6 +59,7 @@ export default function SunburstEmblem() {
             <img
               src="/assets/img/logo.jpg"
               alt="HackAstra 1.0 — Kurukshetra of Code official emblem"
+              decoding="async"
               onError={() => setLogoErr(true)}
             />
           )}
@@ -66,15 +67,17 @@ export default function SunburstEmblem() {
 
         {!viErr && (
           <div className="float-frame f1" aria-hidden="true">
-            <img src="/assets/img/vignette.webp" alt="" onError={() => setViErr(true)} />
+            <img src="/assets/img/vignette.webp" alt="" loading="lazy" decoding="async" onError={() => setViErr(true)} />
           </div>
         )}
         {!chErr && (
           <div className="float-frame f2" aria-hidden="true">
-            <img src="/assets/img/chariot.webp" alt="" onError={() => setChErr(true)} />
+            <img src="/assets/img/chariot.webp" alt="" loading="lazy" decoding="async" onError={() => setChErr(true)} />
           </div>
         )}
       </div>
     </div>
   );
 }
+
+export default memo(SunburstEmblem);

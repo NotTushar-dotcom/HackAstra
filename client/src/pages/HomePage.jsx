@@ -5,9 +5,10 @@ import FlipClock from "../components/FlipClock.jsx";
 import SunburstEmblem from "../components/SunburstEmblem.jsx";
 import MarqueeTapes from "../components/MarqueeTapes.jsx";
 import PaperWaves from "../components/PaperWaves.jsx";
+import PassPreviewSection from "../components/PassPreviewSection.jsx";
 
 export default function HomePage() {
-  const { config, tracks, sponsors, people, faqs, openWaitlist } = useSite();
+  const { config, tracks, sponsors, people, faqs } = useSite();
   const [faqCat, setFaqCat] = useState("All");
   const ev = config.event || {};
 
@@ -65,8 +66,8 @@ export default function HomePage() {
             </p>
 
             <div className="hero-ctas">
-              <Link className="btn btn-primary" to="/dashboard">
-                Get Digital Pass <span className="btn-arrow" aria-hidden="true">↗</span>
+              <Link className="btn btn-primary" to="/#pass-preview">
+                Preview Digital Pass <span className="btn-arrow" aria-hidden="true">↗</span>
               </Link>
               <Link className="btn btn-cream" to="/sponsors#inquire">Become a Sponsor</Link>
               <Link className="btn btn-outline" to="/tracks">Explore Tracks</Link>
@@ -87,6 +88,9 @@ export default function HomePage() {
       </section>
 
       <MarqueeTapes />
+
+      {/* ==================== DIGITAL PASS SNEAK PEEK ==================== */}
+      <PassPreviewSection />
 
       {/* ==================== ABOUT & STATS ==================== */}
       <section id="about" className="section">
@@ -241,7 +245,7 @@ export default function HomePage() {
                   rel="noopener noreferrer"
                   style={{ textAlign: "center", textDecoration: "none", display: "grid", placeItems: "center", gap: 8, minHeight: 112 }}
                 >
-                  {s.logo ? <img src={s.logo} alt={s.name} style={{ maxHeight: 54 }} /> : <strong>{s.name}</strong>}
+                  {s.logo ? <img src={s.logo} alt={s.name} loading="lazy" decoding="async" style={{ maxHeight: 54 }} /> : <strong>{s.name}</strong>}
                   <span className="badge badge-gold">{s.tier}</span>
                 </a>
               ))}
@@ -279,7 +283,7 @@ export default function HomePage() {
             {people.slice(0, 6).map((p) => (
               <div key={p._id || p.name} className="paper-card mini-person">
                 <div className="avatar-circle">
-                  {p.photo ? <img src={p.photo} alt={p.name} /> : p.initials}
+                  {p.photo ? <img src={p.photo} alt={p.name} loading="lazy" decoding="async" /> : p.initials}
                 </div>
                 <div>
                   <h3 style={{ margin: 0, fontSize: "0.98rem", color: "var(--obsidian)" }}>{p.name}</h3>

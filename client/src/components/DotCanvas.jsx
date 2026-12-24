@@ -6,50 +6,100 @@ export default function DotCanvas() {
   useEffect(() => {
     const cv = ref.current;
     if (!cv) return;
-    const cx = cv.getContext("2d");
+    const cx = cv.getContext("2d", { alpha: true });
     if (!cx) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const lowPower =
+      (typeof navigator.hardwareConcurrency === "number" && navigator.hardwareConcurrency <= 4) ||
+      (typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 4);
+    const animate = !reduceMotion && !lowPower;
+
     let raf = 0;
+    let resizeTimer = 0;
+    let lastFrame = 0;
     let W = 0;
     let H = 0;
+    let step = 32;
+    let running = true;
+
+    const FRAME_INTERVAL = 1000 / 24; // Smooth slow wave at ~24fps (cuts CPU/GPU ~60% vs 60fps)
 
     const size = () => {
-      const r = Math.min(window.devicePixelRatio || 1, 2);
+      const isMobile = window.innerWidth < 768;
+      // Cap DPR tightly so 2x/3x phones and laptops never push 4x–9x extra pixels
+      const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       W = window.innerWidth;
       H = window.innerHeight;
-      cv.width = W * r;
-      cv.height = H * r;
-      cx.setTransform(r, 0, 0, r, 0, 0);
+      step = isMobile ? 30 : 34;
+      cv.width = Math.max(1, Math.floor(W * dpr));
+      cv.height = Math.max(1, Math.floor(H * dpr));
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
     const draw = (t) => {
       cx.clearRect(0, 0, W, H);
-      const step = W < 600 ? 18 : 24;
       cx.beginPath();
-      for (let y = step / 2; y < H; y += step) {
-        for (let x = step / 2; x < W; x += step) {
-          const v = (Math.sin(y * 0.017 + Math.sin(x * 0.008 + t / 2100) * 2.1 - t / 1600) + 1) / 2;
-          const rad = 0.45 + v * v * step * 0.34;
+      const tSlow = t / 2100;
+      const tShift = t / 1600;
+      const half = step * 0.5;
+      const maxR = step * 0.3;
+
+      for (let y = half; y < H; y += step) {
+        const yTerm = y * 0.017 - tShift;
+        for (let x = half; x < W; x += step) {
+          const v = (Math.sin(yTerm + Math.sin(x * 0.008 + tSlow) * 2.1) + 1) * 0.5;
+          const rad = 0.5 + v * v * maxR;
           cx.moveTo(x + rad, y);
-          cx.arc(x, y, rad, 0, 6.283);
+          cx.arc(x, y, rad, 0, 6.283185);
         }
       }
-      cx.fillStyle = "rgba(42, 0, 6, 0.22)";
+      cx.fillStyle = "rgba(42, 0, 6, 0.2)";
       cx.fill();
-      if (!reduce) raf = requestAnimationFrame(draw);
+    };
+
+    const loop = (t) => {
+      if (!running || document.hidden) return;
+      if (t - lastFrame >= FRAME_INTERVAL) {
+        lastFrame = t;
+        draw(t);
+      }
+      raf = requestAnimationFrame(loop);
+    };
+
+    const onVisibility = () => {
+      if (!animate) return;
+      if (document.hidden) {
+        cancelAnimationFrame(raf);
+      } else {
+        lastFrame = 0;
+        raf = requestAnimationFrame(loop);
+      }
+    };
+
+    const onResize = () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        size();
+        if (!animate) draw(0);
+      }, 150);
     };
 
     size();
-    const onResize = () => {
-      size();
-      if (reduce) draw(0);
-    };
-    window.addEventListener("resize", onResize);
-    raf = requestAnimationFrame(draw);
+    draw(0);
+    if (animate) {
+      raf = requestAnimationFrame(loop);
+    }
+
+    window.addEventListener("resize", onResize, { passive: true });
+    document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
+      running = false;
       cancelAnimationFrame(raf);
+      clearTimeout(resizeTimer);
       window.removeEventListener("resize", onResize);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 

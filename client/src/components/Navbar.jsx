@@ -35,11 +35,11 @@ export default function Navbar() {
     ) : (
       <Link
         className={`btn btn-primary ${mobile ? "" : "btn-sm btn-hide-sm"}`}
-        to="/dashboard"
+        to="/#pass-preview"
         style={mobile ? { justifyContent: "center", marginTop: 8 } : undefined}
         onClick={close}
       >
-        {mobile ? "Get Your Digital Pass ↗" : "Get Pass ↗"}
+        {mobile ? "Preview Your Digital Pass ↗" : "Pass Preview ↗"}
       </Link>
     );
 

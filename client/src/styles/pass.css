@@ -19,9 +19,9 @@
   grid-template-columns: minmax(0, 1fr) 290px;
   border-radius: 26px;
   overflow: hidden;
+  contain: layout style;
   transform: rotateX(var(--rx)) rotateY(var(--ry));
-  transform-style: preserve-3d;
-  transition: transform 0.18s ease-out, box-shadow 0.25s ease;
+  transition: transform 0.16s ease-out, box-shadow 0.22s ease;
   box-shadow:
     0 12px 0 rgba(24, 12, 7, 0.55),
     0 28px 60px rgba(0, 0, 0, 0.58),
@@ -35,6 +35,21 @@
     0 34px 72px rgba(0, 0, 0, 0.65),
     0 0 0 3px var(--goldl),
     0 0 42px rgba(246, 207, 107, 0.26);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pass-ticket:hover {
+    will-change: transform;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .pass-ticket {
+    transform: none;
+  }
+  .pass-ticket::after {
+    display: none;
+  }
 }
 
 /* Interactive holographic foil sheen */
@@ -390,6 +405,84 @@
 }
 .verify-stamp.valid { background: #1e6b43; color: #eafff2; }
 .verify-stamp.invalid { background: #a82026; color: #fff; }
+
+/* Preview / Sneak Peek Controls & Badges */
+.pass-preview-controls {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  margin-bottom: 28px;
+}
+
+.pass-preview-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.pass-preview-inputs .search-input {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.pass-preview-note {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(253, 241, 211, 0.78);
+  text-align: center;
+}
+
+.pass-sample-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: rgba(246, 207, 107, 0.18);
+  color: var(--goldl);
+  border: 1.5px dashed var(--goldl);
+}
+
+.pass-preview-ribbon-wrap {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 110px;
+  height: 110px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.pass-preview-ribbon {
+  position: absolute;
+  top: 18px;
+  right: -34px;
+  width: 132px;
+  padding: 4px 0;
+  background: var(--goldl);
+  color: var(--obsidian);
+  border-block: 1.5px solid var(--obsidian);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-align: center;
+  transform: rotate(38deg);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.pass-qr-sample {
+  border-style: dashed;
+  opacity: 0.92;
+}
 
 /* Responsive — vertical ticket stack on mobile */
 @media (max-width: 860px) {

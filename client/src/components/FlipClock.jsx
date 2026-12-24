@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { memo, useEffect, useState } from "react";
 
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -14,7 +14,7 @@ function compute(targetISO) {
   };
 }
 
-function FlipUnit({ value, label }) {
+const FlipUnit = memo(function FlipUnit({ value, label }) {
   return (
     <div className="unit">
       <div className="card">
@@ -27,15 +27,26 @@ function FlipUnit({ value, label }) {
       <label>{label}</label>
     </div>
   );
-}
+});
 
 export default function FlipClock({ targetISO }) {
   const [time, setTime] = useState(() => compute(targetISO));
 
   useEffect(() => {
-    setTime(compute(targetISO));
-    const id = setInterval(() => setTime(compute(targetISO)), 1000);
-    return () => clearInterval(id);
+    const sync = () => {
+      if (document.hidden) return;
+      const next = compute(targetISO);
+      setTime((prev) =>
+        prev.d === next.d && prev.h === next.h && prev.m === next.m && prev.s === next.s ? prev : next
+      );
+    };
+    sync();
+    const id = setInterval(sync, 1000);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", sync);
+    };
   }, [targetISO]);
 
   return (
