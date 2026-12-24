@@ -65,15 +65,9 @@ export default function HomePage() {
             </p>
 
             <div className="hero-ctas">
-              {ev.registrationOpen && ev.registrationUrl ? (
-                <a className="btn btn-primary" href={ev.registrationUrl} target="_blank" rel="noopener noreferrer">
-                  Register Now <span className="btn-arrow" aria-hidden="true">↗</span>
-                </a>
-              ) : (
-                <button type="button" className="btn btn-primary" onClick={openWaitlist}>
-                  Get Launch Alert <span className="btn-arrow" aria-hidden="true">↗</span>
-                </button>
-              )}
+              <Link className="btn btn-primary" to="/dashboard">
+                Get Digital Pass <span className="btn-arrow" aria-hidden="true">↗</span>
+              </Link>
               <Link className="btn btn-cream" to="/sponsors#inquire">Become a Sponsor</Link>
               <Link className="btn btn-outline" to="/tracks">Explore Tracks</Link>
             </div>

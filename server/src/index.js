@@ -10,6 +10,8 @@ import { connectDB } from "./config/db.js";
 import publicRoutes from "./routes/public.js";
 import formRoutes from "./routes/forms.js";
 import adminRoutes from "./routes/admin.js";
+import authRoutes from "./routes/auth.js";
+import passRoutes from "./routes/pass.js";
 
 dotenv.config();
 
@@ -35,7 +37,7 @@ app.use(
       return callback(null, false);
     },
     methods: ["GET", "POST", "PATCH", "DELETE"],
-    allowedHeaders: ["Content-Type", "x-admin-key"],
+    allowedHeaders: ["Content-Type", "Authorization", "x-admin-key"],
   })
 );
 
@@ -51,6 +53,8 @@ const formLimiter = rateLimit({
 
 app.use("/api", publicRoutes);
 app.use("/api", formLimiter, formRoutes);
+app.use("/api/auth", formLimiter, authRoutes);
+app.use("/api/pass", passRoutes);
 app.use("/api/admin", adminRoutes);
 
 /* Serve built React app in production (after `npm run build`) */

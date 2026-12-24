@@ -1,12 +1,14 @@
 const API_BASE = import.meta.env.VITE_API_URL || "/api";
 
 async function request(path, options = {}) {
+  const { headers = {}, token, ...rest } = options;
   const res = await fetch(`${API_BASE}${path}`, {
     headers: {
       "Content-Type": "application/json",
-      ...(options.headers || {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...headers,
     },
-    ...options,
+    ...rest,
   });
 
   const data = await res.json().catch(() => ({}));
@@ -25,6 +27,24 @@ export const api = {
     request("/sponsors/inquire", { method: "POST", body: JSON.stringify(payload) }),
   submitContact: (payload) =>
     request("/contact", { method: "POST", body: JSON.stringify(payload) }),
+
+  /* Participant Authentication & Digital Pass APIs */
+  authSignup: (payload) =>
+    request("/auth/signup", { method: "POST", body: JSON.stringify(payload) }),
+  authLogin: (payload) =>
+    request("/auth/login", { method: "POST", body: JSON.stringify(payload) }),
+  authMe: (token) =>
+    request("/auth/me", { token }),
+  passRegister: (token, payload) =>
+    request("/pass/register", { method: "POST", token, body: JSON.stringify(payload) }),
+  teamCreate: (token, payload) =>
+    request("/pass/teams/create", { method: "POST", token, body: JSON.stringify(payload) }),
+  teamJoin: (token, payload) =>
+    request("/pass/teams/join", { method: "POST", token, body: JSON.stringify(payload) }),
+  teamLeave: (token) =>
+    request("/pass/teams/leave", { method: "POST", token }),
+  verifyPass: (code) =>
+    request(`/pass/verify/${encodeURIComponent(code)}`),
 
   /* Protected Admin APIs (x-admin-key) */
   adminOverview: (key) =>

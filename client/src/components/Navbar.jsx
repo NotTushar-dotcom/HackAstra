@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useSite } from "../context/SiteContext.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 
 const NAV_ITEMS = [
   { to: "/", label: "Home", end: true },
@@ -13,7 +14,8 @@ const NAV_ITEMS = [
 ];
 
 export default function Navbar() {
-  const { config, openWaitlist } = useSite();
+  const { config } = useSite();
+  const { isAuthenticated } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoErr, setLogoErr] = useState(false);
   const ev = config.event || {};
@@ -21,29 +23,24 @@ export default function Navbar() {
   const close = () => setMenuOpen(false);
 
   const renderCTA = (mobile = false) =>
-    ev.registrationOpen && ev.registrationUrl ? (
-      <a
+    isAuthenticated ? (
+      <Link
         className={`btn btn-primary ${mobile ? "" : "btn-sm btn-hide-sm"}`}
-        href={ev.registrationUrl}
-        target="_blank"
-        rel="noopener noreferrer"
+        to="/dashboard"
         style={mobile ? { justifyContent: "center", marginTop: 8 } : undefined}
         onClick={close}
       >
-        Register Now <span aria-hidden="true">↗</span>
-      </a>
+        {mobile ? "Open My Digital Pass ↗" : "My Pass ↗"}
+      </Link>
     ) : (
-      <button
-        type="button"
+      <Link
         className={`btn btn-primary ${mobile ? "" : "btn-sm btn-hide-sm"}`}
+        to="/dashboard"
         style={mobile ? { justifyContent: "center", marginTop: 8 } : undefined}
-        onClick={() => {
-          close();
-          openWaitlist();
-        }}
+        onClick={close}
       >
-        {mobile ? "Get Notified When Registration Opens ↗" : "Notify Me ↗"}
-      </button>
+        {mobile ? "Get Your Digital Pass ↗" : "Get Pass ↗"}
+      </Link>
     );
 
   return (
@@ -107,6 +104,10 @@ export default function Navbar() {
                 <span>→</span>
               </NavLink>
             ))}
+            <NavLink to="/verify" onClick={close}>
+              <span>Verify Pass</span>
+              <span>✓</span>
+            </NavLink>
             <NavLink to="/admin" onClick={close}>
               <span>Admin Portal</span>
               <span>🔒</span>

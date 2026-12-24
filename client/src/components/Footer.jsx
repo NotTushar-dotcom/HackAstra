@@ -69,6 +69,8 @@ export default function Footer() {
           <div className="footer-col">
             <h4>Policies &amp; Portal</h4>
             <ul>
+              <li><Link to="/dashboard">Participant Pass Dashboard</Link></li>
+              <li><Link to="/verify">Verify QR Pass</Link></li>
               <li><Link to="/rules">Official Rulebook</Link></li>
               <li><Link to="/code-of-conduct">Code of Conduct</Link></li>
               <li><Link to="/privacy">Privacy Policy</Link></li>
