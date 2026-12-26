@@ -22,7 +22,7 @@ export default function HomePage() {
         step: "01",
         name: "Register to Participate",
         badge: "",
-        url: ev.registrationUrl || "",
+        url: ev.registrationUrl || "https://unstop.com/p/hackastra10-ellusion-the-technical-society-1870235",
         variant: "gold",
       },
       {
@@ -30,7 +30,7 @@ export default function HomePage() {
         step: "02",
         name: "Unlock Your Goodies",
         badge: "Mandatory",
-        url: "",
+        url: "https://www.growth-loop.in/?page=events&ev=7d47718e-df97-49ad-8047-ccc7aee54cfa&ref=secretory-a70e2b",
         variant: "cream",
       },
     ];
