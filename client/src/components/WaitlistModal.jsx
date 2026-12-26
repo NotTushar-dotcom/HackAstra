@@ -48,7 +48,7 @@ export default function WaitlistModal() {
           Get Notified First
         </h2>
         <p style={{ margin: "0 0 18px", fontSize: "0.92rem", color: "rgba(90,15,22,0.88)" }}>
-          Saved straight to our MongoDB database — we'll notify you the moment registrations &amp; problem statements go live.
+          Leave your details below — we'll notify you the moment registrations &amp; problem statements go live.
         </p>
 
         <form className="form-grid" onSubmit={onSubmit}>

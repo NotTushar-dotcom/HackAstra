@@ -26,6 +26,25 @@ export const FALLBACK_CONFIG = {
     sponsorEmail: "ellusion@glbajajgroup.org",
     registrationOpen: false,
     registrationUrl: "",
+    /* Two mandatory registration links: Step 01 (Participate) & Step 02 (Goodies) */
+    registrationPlatforms: [
+      {
+        id: "participate",
+        step: "01",
+        name: "Register to Participate",
+        badge: "",
+        url: "",
+        variant: "gold",
+      },
+      {
+        id: "goodies",
+        step: "02",
+        name: "Unlock Your Goodies",
+        badge: "Mandatory",
+        url: "",
+        variant: "cream",
+      },
+    ],
     prospectusUrl: "/assets/prospectus.pdf",
   },
   socials: {

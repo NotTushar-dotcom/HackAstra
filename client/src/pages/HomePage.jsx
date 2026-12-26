@@ -8,9 +8,35 @@ import PaperWaves from "../components/PaperWaves.jsx";
 import PassPreviewSection from "../components/PassPreviewSection.jsx";
 
 export default function HomePage() {
-  const { config, tracks, sponsors, people, faqs } = useSite();
+  const { config, tracks, sponsors, people, faqs, openWaitlist, showToast } = useSite();
   const [faqCat, setFaqCat] = useState("All");
   const ev = config.event || {};
+
+  const registrationPlatforms = useMemo(() => {
+    if (Array.isArray(ev.registrationPlatforms) && ev.registrationPlatforms.length > 0) {
+      return ev.registrationPlatforms.slice(0, 2);
+    }
+    return [
+      {
+        id: "participate",
+        step: "01",
+        name: "Register to Participate",
+        badge: "",
+        url: ev.registrationUrl || "",
+        variant: "gold",
+      },
+      {
+        id: "goodies",
+        step: "02",
+        name: "Unlock Your Goodies",
+        badge: "Mandatory",
+        url: "",
+        variant: "cream",
+      },
+    ];
+  }, [ev.registrationPlatforms, ev.registrationUrl]);
+
+  const anyRegLive = registrationPlatforms.some((p) => Boolean(p.url));
 
   const faqCats = useMemo(() => ["All", ...new Set(faqs.map((f) => f.cat))], [faqs]);
   const visibleFaqs = useMemo(
@@ -65,12 +91,64 @@ export default function HomePage() {
               <span>{ev.venueName || "GL Bajaj Group of Institutions"}, Mathura</span>
             </p>
 
-            <div className="hero-ctas">
-              <Link className="btn btn-primary" to="/id-card">
-                Preview Digital Pass <span className="btn-arrow" aria-hidden="true">↗</span>
-              </Link>
-              <Link className="btn btn-cream" to="/sponsors#inquire">Become a Sponsor</Link>
-              <Link className="btn btn-outline" to="/tracks">Explore Tracks</Link>
+            <div className="hero-reg-flow" aria-label="Mandatory registration steps">
+              <div className="hero-reg-steps">
+                {registrationPlatforms.map((platform, idx) => {
+                  const hasUrl = Boolean(platform.url);
+                  const stepLabel = platform.step || `0${idx + 1}`;
+                  const inner = (
+                    <>
+                      {platform.badge && (
+                        <span className="hero-step-sticker">{platform.badge}</span>
+                      )}
+                      <span className="hero-step-num" aria-hidden="true">{stepLabel}</span>
+                      <span className="hero-step-text">{platform.name}</span>
+                      <span className="hero-step-arrow" aria-hidden="true">↗</span>
+                    </>
+                  );
+
+                  return (
+                    <React.Fragment key={platform.id || platform.name}>
+                      {idx > 0 && (
+                        <span className="hero-step-connector" aria-hidden="true">→</span>
+                      )}
+                      {hasUrl ? (
+                        <a
+                          className={`hero-step-pill ${platform.variant === "cream" ? "cream" : "gold"}`}
+                          href={platform.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {inner}
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          className={`hero-step-pill ${platform.variant === "cream" ? "cream" : "gold"}`}
+                          onClick={() => {
+                            showToast(`"${platform.name}" link will be live soon — join alerts below!`);
+                            openWaitlist();
+                          }}
+                        >
+                          {inner}
+                        </button>
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+              <p className="hero-reg-note">
+                <span className={`hero-reg-dot ${anyRegLive ? "live" : ""}`} aria-hidden="true" />
+                {anyRegLive
+                  ? "Complete both steps to confirm your seat & swag kit."
+                  : "Complete both steps when links go live · Both required."}
+              </p>
+            </div>
+
+            <div className="hero-secondary-links">
+              <Link className="hero-text-link" to="/tracks">Explore Tracks <span aria-hidden="true">→</span></Link>
+              <span className="hero-link-sep" aria-hidden="true">·</span>
+              <Link className="hero-text-link" to="/sponsors#inquire">Become a Sponsor <span aria-hidden="true">↗</span></Link>
             </div>
 
             <div className="hero-hosts">

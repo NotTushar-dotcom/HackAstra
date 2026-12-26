@@ -1,24 +1,21 @@
 import React, { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { useSite } from "../context/SiteContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 
 const NAV_ITEMS = [
-  { to: "/", label: "Home", end: true },
-  { to: "/tracks", label: "Tracks" },
-  { to: "/schedule", label: "Schedule" },
-  { to: "/sponsors", label: "Sponsors" },
-  { to: "/team", label: "Team & People" },
-  { to: "/rules", label: "Rules" },
-  { to: "/contact", label: "Contact" },
+  { to: "/", label: "Home", mobileLabel: "Home", end: true },
+  { to: "/tracks", label: "Tracks", mobileLabel: "Tracks" },
+  { to: "/schedule", label: "Schedule", mobileLabel: "Schedule" },
+  { to: "/sponsors", label: "Sponsors", mobileLabel: "Sponsors" },
+  { to: "/team", label: "Team", mobileLabel: "Team & People" },
+  { to: "/rules", label: "Rules", mobileLabel: "Rules" },
+  { to: "/contact", label: "Contact", mobileLabel: "Contact" },
 ];
 
 export default function Navbar() {
-  const { config } = useSite();
   const { isAuthenticated } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoErr, setLogoErr] = useState(false);
-  const ev = config.event || {};
 
   const close = () => setMenuOpen(false);
 
@@ -100,7 +97,7 @@ export default function Navbar() {
                 className={({ isActive }) => (isActive ? "active" : "")}
                 onClick={close}
               >
-                <span>{item.label}</span>
+                <span>{item.mobileLabel || item.label}</span>
                 <span>→</span>
               </NavLink>
             ))}
