@@ -36,207 +36,252 @@ function truncateText(ctx, text, maxWidth) {
 
 export async function renderPassToBlob({ user, team, verifyUrl, event }) {
   const W = 1920;
-  const H = 840;
-  const STUB_X = 1360;
-  const NOTCH_R = 32;
+  const H = 820;
+  const STUB_X = 1380;
+  const NOTCH_R = 30;
+  const R = 36;
 
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d");
 
-  // Outer transparent canvas with clipped ticket shape + notches
+  // Outer ticket silhouette path helper (used for both clip and crisp gold edge border)
+  const traceTicketPath = () => {
+    ctx.beginPath();
+    ctx.moveTo(R, 0);
+    ctx.lineTo(STUB_X - NOTCH_R, 0);
+    ctx.arc(STUB_X, 0, NOTCH_R, Math.PI, 0, true);
+    ctx.lineTo(W - R, 0);
+    ctx.quadraticCurveTo(W, 0, W, R);
+    ctx.lineTo(W, H - R);
+    ctx.quadraticCurveTo(W, H, W - R, H);
+    ctx.lineTo(STUB_X + NOTCH_R, H);
+    ctx.arc(STUB_X, H, NOTCH_R, 0, Math.PI, true);
+    ctx.lineTo(R, H);
+    ctx.quadraticCurveTo(0, H, 0, H - R);
+    ctx.lineTo(0, R);
+    ctx.quadraticCurveTo(0, 0, R, 0);
+    ctx.closePath();
+  };
+
   ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(40, 0);
-  ctx.lineTo(STUB_X - NOTCH_R, 0);
-  ctx.arc(STUB_X, 0, NOTCH_R, Math.PI, 0, true);
-  ctx.lineTo(W - 40, 0);
-  ctx.quadraticCurveTo(W, 0, W, 40);
-  ctx.lineTo(W, H - 40);
-  ctx.quadraticCurveTo(W, H, W - 40, H);
-  ctx.lineTo(STUB_X + NOTCH_R, H);
-  ctx.arc(STUB_X, H, NOTCH_R, 0, Math.PI, true);
-  ctx.lineTo(40, H);
-  ctx.quadraticCurveTo(0, H, 0, H - 40);
-  ctx.lineTo(0, 40);
-  ctx.quadraticCurveTo(0, 0, 40, 0);
-  ctx.closePath();
+  traceTicketPath();
   ctx.clip();
 
-  // Main background gradient (obsidian -> maroon -> crimson glow)
+  // LEFT SECTION — Rich burgundy gradient + subtle paper dot texture
   const bg = ctx.createLinearGradient(0, 0, STUB_X, H);
-  bg.addColorStop(0, "#180c07");
-  bg.addColorStop(0.55, "#3b080d");
-  bg.addColorStop(1, "#7b151c");
+  bg.addColorStop(0, "#210609");
+  bg.addColorStop(0.52, "#480a11");
+  bg.addColorStop(1, "#681018");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, STUB_X, H);
 
-  // Subtle decorative glow orb
-  const glow = ctx.createRadialGradient(260, 120, 10, 260, 120, 520);
-  glow.addColorStop(0, "rgba(246, 207, 107, 0.22)");
-  glow.addColorStop(1, "rgba(246, 207, 107, 0)");
+  const glow = ctx.createRadialGradient(220, 110, 10, 220, 110, 560);
+  glow.addColorStop(0, "rgba(229, 169, 58, 0.16)");
+  glow.addColorStop(1, "rgba(229, 169, 58, 0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, STUB_X, H);
 
-  // Subtle halftone dots across main ticket
-  ctx.fillStyle = "rgba(246, 207, 107, 0.075)";
-  for (let y = 26; y < H; y += 36) {
-    for (let x = 26; x < STUB_X; x += 36) {
+  ctx.fillStyle = "rgba(253, 241, 211, 0.045)";
+  for (let y = 22; y < H; y += 30) {
+    for (let x = 22; x < STUB_X; x += 30) {
       ctx.beginPath();
-      ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+      ctx.arc(x, y, 1.7, 0, Math.PI * 2);
       ctx.fill();
     }
   }
 
-  // Right Stub background (warm parchment cream)
-  const stubGrad = ctx.createLinearGradient(STUB_X, 0, W, H);
-  stubGrad.addColorStop(0, "#fdf1d3");
-  stubGrad.addColorStop(1, "#f0dba8");
-  ctx.fillStyle = stubGrad;
+  // RIGHT SECTION — Warm cream QR stub
+  const stubBg = ctx.createLinearGradient(STUB_X, 0, W, H);
+  stubBg.addColorStop(0, "#fdf5e1");
+  stubBg.addColorStop(1, "#f1e1bc");
+  ctx.fillStyle = stubBg;
   ctx.fillRect(STUB_X, 0, W - STUB_X, H);
 
-  // Gold accent bar along top edge
-  ctx.fillStyle = "#f6cf6b";
-  ctx.fillRect(0, 0, STUB_X, 14);
-  ctx.fillStyle = "#8c1a20";
-  ctx.fillRect(STUB_X, 0, W - STUB_X, 14);
+  ctx.fillStyle = "rgba(90, 15, 22, 0.04)";
+  for (let y = 18; y < H; y += 26) {
+    for (let x = STUB_X + 18; x < W; x += 26) {
+      ctx.beginPath();
+      ctx.arc(x, y, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
 
-  // Inner subtle gold border on main ticket
-  ctx.strokeStyle = "rgba(246, 207, 107, 0.38)";
-  ctx.lineWidth = 3;
-  roundedRect(ctx, 34, 38, STUB_X - 70, H - 76, 26);
+  // Inner hairline double-rule gold frames
+  ctx.strokeStyle = "rgba(246, 207, 107, 0.36)";
+  ctx.lineWidth = 2;
+  roundedRect(ctx, 26, 26, STUB_X - 52, H - 52, 20);
   ctx.stroke();
 
-  // Dashed tear line
+  ctx.strokeStyle = "rgba(160, 109, 34, 0.32)";
+  ctx.lineWidth = 2;
+  roundedRect(ctx, STUB_X + 24, 26, W - STUB_X - 50, H - 52, 20);
+  ctx.stroke();
+
+  // Dashed ticket perforation line
   ctx.save();
-  ctx.setLineDash([14, 12]);
-  ctx.strokeStyle = "#a06d22";
+  ctx.setLineDash([12, 11]);
+  ctx.strokeStyle = "rgba(138, 92, 34, 0.72)";
   ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.moveTo(STUB_X, NOTCH_R + 12);
-  ctx.lineTo(STUB_X, H - NOTCH_R - 12);
+  ctx.moveTo(STUB_X, NOTCH_R + 10);
+  ctx.lineTo(STUB_X, H - NOTCH_R - 10);
   ctx.stroke();
   ctx.restore();
 
-  // Load & draw circular HackAstra logo emblem
+  // Logo emblem
   const logoImg = await loadImage("/assets/img/logo.jpg");
   ctx.save();
   ctx.beginPath();
-  ctx.arc(138, 134, 62, 0, Math.PI * 2);
+  ctx.arc(124, 114, 50, 0, Math.PI * 2);
   ctx.fillStyle = "#fbf6eb";
   ctx.fill();
-  ctx.lineWidth = 5;
+  ctx.lineWidth = 4;
   ctx.strokeStyle = "#f6cf6b";
   ctx.stroke();
   ctx.clip();
   if (logoImg) {
-    ctx.drawImage(logoImg, 72, 68, 132, 132);
+    ctx.drawImage(logoImg, 70, 60, 108, 108);
   }
   ctx.restore();
 
-  // Header brand text
+  // Branding (left header)
   ctx.fillStyle = "#f6cf6b";
-  ctx.font = 'bold 48px "Titan One", "Poppins", Arial, sans-serif';
-  ctx.fillText("HACKASTRA 1.0", 228, 128);
-  ctx.fillStyle = "#fdf1d3";
-  ctx.font = '600 22px "Poppins", Arial, sans-serif';
-  ctx.fillText("KURUKSHETRA OF CODE  ·  OFFICIAL PARTICIPANT PASS", 228, 166);
+  ctx.font = 'bold 42px "Titan One", "Poppins", Arial, sans-serif';
+  ctx.fillText("HACKASTRA 1.0", 198, 112);
+  ctx.fillStyle = "rgba(253, 241, 211, 0.82)";
+  ctx.font = '600 18px "Poppins", Arial, sans-serif';
+  ctx.fillText("KURUKSHETRA OF CODE", 198, 144);
 
-  // Status pill (top-right of main body)
-  const statusText = team ? "TEAM CONFIRMED" : "REGISTERED";
-  const statusBg = team ? "#1e6b43" : "#2f4aa8";
-  roundedRect(ctx, STUB_X - 290, 96, 224, 50, 25);
-  ctx.fillStyle = statusBg;
-  ctx.fill();
-  ctx.strokeStyle = "#f6cf6b";
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.fillStyle = "#fdf1d3";
-  ctx.font = '700 18px "Poppins", Arial, sans-serif';
-  ctx.textAlign = "center";
-  ctx.fillText(statusText, STUB_X - 178, 128);
+  // Heading (right side of left header)
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#f6cf6b";
+  ctx.font = '700 20px "Poppins", Arial, sans-serif';
+  ctx.fillText("OFFICIAL PARTICIPANT PASS", STUB_X - 70, 108);
+  ctx.fillStyle = "rgba(253, 241, 211, 0.68)";
+  ctx.font = '600 16px "Poppins", Arial, sans-serif';
+  ctx.fillText(team ? "TEAM CONFIRMED" : "VERIFIED ENTRY CREDENTIAL", STUB_X - 70, 138);
   ctx.textAlign = "left";
 
-  // Divider line
+  // Header divider rule
   ctx.strokeStyle = "rgba(246, 207, 107, 0.28)";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(76, 232);
-  ctx.lineTo(STUB_X - 70, 232);
+  ctx.moveTo(74, 192);
+  ctx.lineTo(STUB_X - 70, 192);
   ctx.stroke();
 
-  // Participant Label & Prominent Name
-  ctx.fillStyle = "#e5a93a";
-  ctx.font = '700 20px "Poppins", Arial, sans-serif';
-  ctx.fillText("PARTICIPANT", 80, 294);
-
+  // Participant full name (large prominent typography)
   ctx.fillStyle = "#fdf1d3";
-  ctx.font = 'bold 78px "Titan One", "Poppins", Arial, sans-serif';
-  ctx.fillText(truncateText(ctx, user.name.toUpperCase(), STUB_X - 160), 80, 384);
+  ctx.font = 'bold 74px "Titan One", "Poppins", Arial, sans-serif';
+  ctx.fillText(truncateText(ctx, String(user.name || "").trim(), STUB_X - 150), 74, 286);
 
-  // Subline (college · branch · year)
-  const subParts = [user.college, user.branch, user.yearOfStudy].filter(Boolean);
-  ctx.fillStyle = "rgba(253, 241, 211, 0.85)";
-  ctx.font = '500 26px "Poppins", Arial, sans-serif';
-  ctx.fillText(truncateText(ctx, subParts.join("  ·  "), STUB_X - 160), 80, 434);
+  // College name
+  ctx.fillStyle = "#f6cf6b";
+  ctx.font = '600 27px "Poppins", Arial, sans-serif';
+  ctx.fillText(truncateText(ctx, user.college || "—", STUB_X - 150), 74, 336);
 
-  // Info Boxes Row (Participant ID, Reg Date, Team Info)
-  const regDateStr = user.registeredAt
-    ? new Date(user.registeredAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
-    : "—";
+  // Branch and year of study
+  const branchYear = [user.branch, user.yearOfStudy].filter(Boolean).join("  ·  ") || "—";
+  ctx.fillStyle = "rgba(253, 241, 211, 0.84)";
+  ctx.font = '500 23px "Poppins", Arial, sans-serif';
+  ctx.fillText(truncateText(ctx, branchYear, STUB_X - 150), 74, 376);
 
-  const drawField = (x, y, label, val, accentColor = "#f6cf6b", maxW = 340) => {
-    ctx.fillStyle = "rgba(246, 207, 107, 0.78)";
-    ctx.font = '700 17px "Poppins", Arial, sans-serif';
-    ctx.fillText(label, x, y);
-    ctx.fillStyle = accentColor;
-    ctx.font = '700 30px "Poppins", monospace';
-    ctx.fillText(truncateText(ctx, val, maxW), x, y + 40);
-  };
-
-  // Light panel behind metadata grid
-  roundedRect(ctx, 76, 488, STUB_X - 146, 210, 22);
-  ctx.fillStyle = "rgba(24, 12, 7, 0.52)";
+  // 3×2 credential metadata panel
+  roundedRect(ctx, 72, 418, STUB_X - 142, 260, 18);
+  ctx.fillStyle = "rgba(20, 5, 7, 0.46)";
   ctx.fill();
   ctx.strokeStyle = "rgba(246, 207, 107, 0.3)";
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  drawField(110, 540, "PARTICIPANT ID", user.participantId || "—", "#f6cf6b", 380);
-  drawField(530, 540, "REGISTERED ON", regDateStr, "#fdf1d3", 280);
-  drawField(850, 540, "TRACK", (team?.track || user.trackInterest || "Open Innovation"), "#fdf1d3", 380);
+  const drawField = (x, y, label, value, color, mono, maxW = 350, italic = false) => {
+    ctx.fillStyle = "rgba(246, 207, 107, 0.78)";
+    ctx.font = '700 16px "Poppins", Arial, sans-serif';
+    ctx.fillText(label, x, y);
+    ctx.fillStyle = color;
+    ctx.font = `${italic ? "italic 500" : "600"} 26px ${mono ? "monospace" : '"Poppins", Arial, sans-serif'}`;
+    ctx.fillText(truncateText(ctx, value, maxW), x, y + 36);
+  };
 
-  if (team) {
-    drawField(110, 636, "TEAM NAME", team.name, "#f6cf6b", 380);
-    drawField(530, 636, "TEAM ID", team.teamId, "#fdf1d3", 280);
-    drawField(850, 636, "TEAM LEADER", `${team.leader?.name || "—"}${team.isLeader ? " (YOU)" : ""}`, "#fdf1d3", 380);
-  } else {
-    drawField(110, 636, "TEAM STATUS", "Solo — Join or Create a Team", "#fdf1d3", 680);
-  }
+  const regDateStr = user.registeredAt
+    ? new Date(user.registeredAt).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      })
+    : "—";
+  const selectedTrack = team?.track || user.trackInterest || "Open Innovation";
+  const hasTeam = Boolean(team);
 
-  // Bottom credit strip
-  ctx.fillStyle = "rgba(253, 241, 211, 0.72)";
-  ctx.font = '600 20px "Poppins", Arial, sans-serif';
-  ctx.fillText(
-    `${event?.displayDate || "26–27 Feb 2027"}  ·  ${event?.venueName || "GL Bajaj Group of Institutions"}, Mathura  ·  ELLUSION × IEEE SB STB15661`,
-    80,
-    760
+  drawField(108, 474, "PARTICIPANT ID", user.participantId || "—", "#f6cf6b", true, 360);
+  drawField(516, 474, "REGISTRATION DATE", regDateStr, "#fdf1d3", false, 300);
+  drawField(860, 474, "SELECTED TRACK", selectedTrack, "#fdf1d3", false, 390);
+
+  drawField(
+    108,
+    592,
+    "TEAM NAME",
+    hasTeam ? team.name : "Not Assigned",
+    hasTeam ? "#fdf1d3" : "rgba(253, 241, 211, 0.56)",
+    false,
+    360,
+    !hasTeam
+  );
+  drawField(
+    516,
+    592,
+    "TEAM ID",
+    hasTeam ? team.teamId : "Not Assigned",
+    hasTeam ? "#f6cf6b" : "rgba(253, 241, 211, 0.56)",
+    hasTeam,
+    300,
+    !hasTeam
+  );
+  drawField(
+    860,
+    592,
+    "TEAM LEADER",
+    hasTeam ? team.leader?.name || "Not Assigned" : "Not Assigned",
+    hasTeam ? "#fdf1d3" : "rgba(253, 241, 211, 0.56)",
+    false,
+    390,
+    !hasTeam
   );
 
-  // Right Stub Content
+  // Event date & venue footer
+  const eventDate = event?.displayDate || "26–27 Feb 2027";
+  const rawVenue = event?.venueName || "GL Bajaj Group of Institutions, Mathura";
+  const venue = /mathura/i.test(rawVenue) ? rawVenue : `${rawVenue}, Mathura`;
+  ctx.strokeStyle = "rgba(246, 207, 107, 0.24)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(74, 714);
+  ctx.lineTo(STUB_X - 70, 714);
+  ctx.stroke();
+
+  ctx.fillStyle = "#f6cf6b";
+  ctx.font = '600 20px "Poppins", Arial, sans-serif';
+  ctx.fillText(truncateText(ctx, `${eventDate}  ·  ${venue}`, STUB_X - 390), 74, 756);
+
+  ctx.textAlign = "right";
+  ctx.fillStyle = "rgba(253, 241, 211, 0.78)";
+  ctx.font = '600 18px "Poppins", Arial, sans-serif';
+  ctx.fillText(event?.organizersShort || "ELLUSION × IEEE SB STB15661", STUB_X - 70, 756);
+
+  // RIGHT STUB CONTENT — Branding, QR code, Participant ID, Event date
   ctx.textAlign = "center";
   const stubCenter = STUB_X + (W - STUB_X) / 2;
 
   ctx.fillStyle = "#5a0f16";
-  ctx.font = 'bold 28px "Titan One", "Poppins", Arial, sans-serif';
-  ctx.fillText("SCAN TO VERIFY", stubCenter, 108);
+  ctx.font = 'bold 30px "Titan One", "Poppins", Arial, sans-serif';
+  ctx.fillText("HACKASTRA 1.0", stubCenter, 112);
 
   ctx.fillStyle = "#a06d22";
-  ctx.font = '700 18px "Poppins", Arial, sans-serif';
-  ctx.fillText("CHECK-IN GATE PASS", stubCenter, 142);
+  ctx.font = '700 17px "Poppins", Arial, sans-serif';
+  ctx.fillText("KURUKSHETRA OF CODE", stubCenter, 146);
 
-  // Real scannable QR code
   const qrDataUrl = await QRCode.toDataURL(verifyUrl, {
     width: 380,
     margin: 2,
@@ -245,32 +290,44 @@ export async function renderPassToBlob({ user, team, verifyUrl, event }) {
   });
   const qrImg = await loadImage(qrDataUrl);
 
-  roundedRect(ctx, stubCenter - 185, 190, 370, 370, 24);
+  roundedRect(ctx, stubCenter - 176, 198, 352, 352, 22);
   ctx.fillStyle = "#ffffff";
   ctx.fill();
-  ctx.strokeStyle = "#180c07";
-  ctx.lineWidth = 5;
+  ctx.strokeStyle = "#5a0f16";
+  ctx.lineWidth = 4;
   ctx.stroke();
 
   if (qrImg) {
-    ctx.drawImage(qrImg, stubCenter - 165, 210, 330, 330);
+    ctx.drawImage(qrImg, stubCenter - 156, 218, 312, 312);
   }
 
+  ctx.fillStyle = "#a06d22";
+  ctx.font = '700 15px "Poppins", Arial, sans-serif';
+  ctx.fillText("PARTICIPANT ID", stubCenter, 606);
+
   ctx.fillStyle = "#180c07";
-  ctx.font = '700 26px monospace';
-  ctx.fillText(user.participantId || "", stubCenter, 616);
+  ctx.font = '700 28px monospace';
+  ctx.fillText(user.participantId || "", stubCenter, 646);
 
-  ctx.fillStyle = "#5a0f16";
-  ctx.font = '700 18px "Poppins", Arial, sans-serif';
-  ctx.fillText(user.verificationCode || "", stubCenter, 654);
-
-  roundedRect(ctx, stubCenter - 170, 692, 340, 62, 16);
+  roundedRect(ctx, stubCenter - 172, 686, 344, 66, 14);
   ctx.fillStyle = "#3b080d";
   ctx.fill();
-  ctx.fillStyle = "#f6cf6b";
-  ctx.font = '700 22px "Poppins", Arial, sans-serif';
-  ctx.fillText(event?.displayDate || "26–27 FEB 2027", stubCenter, 731);
+  ctx.strokeStyle = "#e5a93a";
+  ctx.lineWidth = 2;
+  ctx.stroke();
 
+  ctx.fillStyle = "#f6cf6b";
+  ctx.font = '700 21px "Poppins", Arial, sans-serif';
+  ctx.fillText(eventDate.toUpperCase(), stubCenter, 726);
+
+  ctx.restore();
+
+  // Outer gold border hugging rounded corners & die-cut notches cleanly
+  ctx.save();
+  traceTicketPath();
+  ctx.strokeStyle = "#e5a93a";
+  ctx.lineWidth = 6;
+  ctx.stroke();
   ctx.restore();
 
   return new Promise((resolve) => {

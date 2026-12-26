@@ -23,7 +23,7 @@ export default function DotCanvas() {
     let step = 32;
     let running = true;
 
-    const FRAME_INTERVAL = 1000 / 24; // Smooth slow wave at ~24fps (cuts CPU/GPU ~60% vs 60fps)
+    const FRAME_INTERVAL = 1000 / 18; // Smooth ambient wave at ~18fps (very light on CPU/GPU)
 
     const size = () => {
       const isMobile = window.innerWidth < 768;

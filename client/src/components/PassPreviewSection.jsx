@@ -1,333 +1,302 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  CARD_DIMENSIONS,
+  CARD_TRACKS,
+  DEFAULT_CARD_DATA,
+  DEFAULT_CARD_OPTIONS,
+} from "../lib/idCardConfig.js";
+import { downloadStudioPassPng } from "../lib/idCardRenderer.js";
 import { useSite } from "../context/SiteContext.jsx";
+import IdCardStage3D from "./IdCardStage3D.jsx";
+import "../styles/idcard-studio.css";
 
-const STATES = [
-  { id: "pending", label: "Not Registered" },
-  { id: "registered", label: "Registered" },
-  { id: "team", label: "Team Joined" },
-];
+function resizeUploadedImage(file, maxSide = 1200) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read image file."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Invalid image file."));
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL("image/jpeg", 0.94));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 export default function PassPreviewSection() {
-  const { config, openWaitlist } = useSite();
-  const sectionRef = useRef(null);
-  const ticketRef = useRef(null);
-  const rafRef = useRef(0);
-  const rectRef = useRef(null);
-  const [previewState, setPreviewState] = useState("team");
-  const [previewName, setPreviewName] = useState("");
-  const [previewTeam, setPreviewTeam] = useState("");
-  const [qrUrl, setQrUrl] = useState("");
-  const [shouldLoadQr, setShouldLoadQr] = useState(false);
-  const [logoErr, setLogoErr] = useState(false);
+  const { showToast } = useSite();
+  const stageRef = useRef(null);
+  const fileInputRef = useRef(null);
 
-  const ev = config.event || {};
-  const previewTarget =
-    typeof window !== "undefined" ? `${window.location.origin}/#pass-preview` : "https://hackastra.xyz/";
+  const [formData, setFormData] = useState(() => ({ ...DEFAULT_CARD_DATA }));
+  const [showingBack, setShowingBack] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
-  /* Lazy-load qrcode chunk only when the preview nears the viewport */
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") {
-      setShouldLoadQr(true);
+  const options = {
+    ...DEFAULT_CARD_OPTIONS,
+    cardSize: 0.8,
+    strapLength: 0.2,
+    breeze: 0.28,
+    dropIntro: true,
+  };
+
+  const setField = (key, val) => setFormData((prev) => ({ ...prev, [key]: val }));
+
+  const handlePhotoSelect = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      showToast("Please upload a PNG, JPG, or WebP photo.");
       return;
     }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setShouldLoadQr(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "250px" }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!shouldLoadQr) return;
-    let active = true;
-    import("qrcode")
-      .then((mod) =>
-        (mod.default || mod).toDataURL(previewTarget, {
-          width: 280,
-          margin: 2,
-          color: { dark: "#180c07", light: "#ffffff" },
-          errorCorrectionLevel: "M",
-        })
-      )
-      .then((url) => active && setQrUrl(url))
-      .catch(() => active && setQrUrl(""));
-    return () => {
-      active = false;
-    };
-  }, [shouldLoadQr, previewTarget]);
-
-  useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
-
-  const canTilt = () =>
-    typeof window !== "undefined" &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
-    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-
-  const handleEnter = () => {
-    if (!canTilt() || !ticketRef.current) return;
-    rectRef.current = ticketRef.current.getBoundingClientRect();
+    try {
+      const dataUrl = await resizeUploadedImage(file);
+      setField("photoDataUrl", dataUrl);
+      showToast("HD attendee photo added to your live 3D pass!");
+    } catch (err) {
+      showToast(err.message || "Could not load photo.");
+    }
   };
 
-  const handleMove = (e) => {
-    if (!canTilt() || !ticketRef.current) return;
-    const x = e.clientX;
-    const y = e.clientY;
-    cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(() => {
-      const el = ticketRef.current;
-      if (!el) return;
-      const rect = rectRef.current || el.getBoundingClientRect();
-      const px = Math.min(1, Math.max(0, (x - rect.left) / rect.width));
-      const py = Math.min(1, Math.max(0, (y - rect.top) / rect.height));
-      el.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
-      el.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
-      el.style.setProperty("--rx", `${((0.5 - py) * 7).toFixed(2)}deg`);
-      el.style.setProperty("--ry", `${((px - 0.5) * 9).toFixed(2)}deg`);
-    });
+  const handleReset = () => {
+    setFormData({ ...DEFAULT_CARD_DATA });
+    stageRef.current?.replayDrop();
   };
 
-  const handleLeave = () => {
-    cancelAnimationFrame(rafRef.current);
-    rectRef.current = null;
-    const el = ticketRef.current;
-    if (!el) return;
-    el.style.setProperty("--rx", "0deg");
-    el.style.setProperty("--ry", "0deg");
+  const handleDownload4K = async () => {
+    setExporting(true);
+    try {
+      await downloadStudioPassPng({ data: activeData, options });
+      showToast("Downloaded ultra-sharp 4K front & back ID card PNG!");
+    } catch (err) {
+      showToast(err.message || "Could not export 4K PNG.");
+    } finally {
+      setExporting(false);
+    }
   };
 
-  const displayName = previewName.trim() || "Your Name Here";
-  const displayTeam = previewTeam.trim() || "Your Team Name";
-  const statusLabel =
-    previewState === "team"
-      ? "Team Joined"
-      : previewState === "registered"
-      ? "Registered"
-      : "Not Registered";
+  const activeData = {
+    ...formData,
+    verifyUrl: typeof window !== "undefined" ? `${window.location.origin}/id-card` : "https://hackastra.xyz/id-card",
+  };
 
   return (
-    <section id="pass-preview" ref={sectionRef} className="section section-alt">
+    <section id="pass-preview" className="section section-alt pp-section">
       <div className="container">
-        <div className="section-head">
-          <span className="ribbon-tag gold">
-            <span>Sneak Peek · Sample Pass</span>
-          </span>
-          <h2 className="section-title">
-            <span className="light">Preview Your</span> Digital Pass
-          </h2>
-          <p className="section-sub">
-            Get a sneak peek of what your official <strong>HackAstra 1.0</strong> participant ID card will look like when passes go live. Hover to tilt, switch states, or type your name below — no account needed.
-          </p>
-        </div>
-
-        {/* Interactive Sneak Peek Controls (client-side only) */}
-        <div className="pass-preview-controls">
-          <div className="pill-group" role="group" aria-label="Preview pass states" style={{ justifyContent: "center" }}>
-            {STATES.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                aria-pressed={previewState === s.id}
-                className={`pill ${previewState === s.id ? "active" : ""}`}
-                onClick={() => setPreviewState(s.id)}
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="pass-preview-inputs">
-            <input
-              type="text"
-              className="search-input"
-              maxLength={36}
-              aria-label="Preview your name on the sample ID card"
-              placeholder="Type your name to preview..."
-              value={previewName}
-              onChange={(e) => setPreviewName(e.target.value)}
-            />
-            {previewState === "team" && (
-              <input
-                type="text"
-                className="search-input"
-                maxLength={28}
-                aria-label="Preview your team name on the sample ID card"
-                placeholder="Type your team name..."
-                value={previewTeam}
-                onChange={(e) => setPreviewTeam(e.target.value)}
-              />
-            )}
-          </div>
-          <p className="pass-preview-note">
-            Live visual preview only — nothing is saved, issued, or submitted.
-          </p>
-        </div>
-
-        {/* Interactive Digital Pass Preview Ticket */}
-        <div className="pass-stage">
-          <div
-            ref={ticketRef}
-            className={`pass-ticket state-${previewState} pass-ticket-preview`}
-            onPointerEnter={handleEnter}
-            onPointerMove={handleMove}
-            onPointerLeave={handleLeave}
-          >
-            {/* LEFT — Main Ticket Body */}
-            <div className="pass-main">
-              <div className="pass-main-inner-frame" aria-hidden="true" />
-
-              <div className="pass-header">
-                <div className="pass-brand">
-                  <div className="pass-logo-ring">
-                    {logoErr ? (
-                      <span className="font-display" style={{ fontSize: "0.95rem", color: "var(--wine)" }}>
-                        HA
-                      </span>
-                    ) : (
-                      <img
-                        src="/assets/img/logo.jpg"
-                        alt="HackAstra 1.0"
-                        onError={() => setLogoErr(true)}
-                      />
-                    )}
-                  </div>
-                  <div>
-                    <div className="pass-brand-title">HACKASTRA 1.0</div>
-                    <div className="pass-brand-sub">Kurukshetra of Code · Official Event Pass</div>
-                  </div>
-                </div>
-
-                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
-                  <span className="pass-sample-pill">Sample Preview</span>
-                  <span className={`pass-status ${previewState}`}>
-                    <span className="dot" aria-hidden="true" />
-                    {statusLabel}
-                  </span>
-                </div>
-              </div>
-
-              <div className="pass-identity">
-                <div className="pass-kicker">
-                  {previewState === "pending"
-                    ? "Future Builder"
-                    : previewState === "team"
-                    ? "Participant · Team Member"
-                    : "Official Participant"}
-                </div>
-                <h3 className="pass-name">{displayName}</h3>
-                <p className="pass-subline">Your College · Branch · Year of Study</p>
-              </div>
-
-              {previewState === "pending" ? (
-                <div className="pass-meta-grid" style={{ gridTemplateColumns: "1fr" }}>
-                  <div>
-                    <div className="pass-field-label">Before Registration</div>
-                    <p style={{ margin: "6px 0 0", fontSize: "0.92rem", color: "rgba(253,241,211,0.9)" }}>
-                      Once registrations open, completing your details activates your unique Participant ID, scannable QR gate pass, PNG download, and team creation right here.
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                <div className="pass-meta-grid">
-                  <div>
-                    <div className="pass-field-label">Participant ID</div>
-                    <div className="pass-field-value mono">HA1-27-XXXXXX</div>
-                  </div>
-
-                  <div>
-                    <div className="pass-field-label">Registered On</div>
-                    <div className="pass-field-value">DD MMM YYYY</div>
-                  </div>
-
-                  <div>
-                    <div className="pass-field-label">Track</div>
-                    <div className="pass-field-value">Selected Track</div>
-                  </div>
-
-                  {previewState === "team" ? (
-                    <>
-                      <div>
-                        <div className="pass-field-label">Team Name</div>
-                        <div className="pass-field-value" style={{ color: "var(--goldl)" }}>
-                          {displayTeam}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="pass-field-label">Team ID</div>
-                        <div className="pass-field-value mono">HAT-XXXX</div>
-                      </div>
-                      <div>
-                        <div className="pass-field-label">Team Leader</div>
-                        <div className="pass-field-value">Team Leader</div>
-                      </div>
-                    </>
-                  ) : (
-                    <div style={{ gridColumn: "1 / -1" }}>
-                      <div className="pass-field-label">Team Status</div>
-                      <div className="pass-field-value">
-                        Solo pass active — you'll be able to Create or Join a squad (2–4 members).
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div className="pass-footline">
-                <span>
-                  {ev.displayDate || "26–27 Feb 2027"} · {ev.venueName || "GL Bajaj Group of Institutions"}, Mathura
-                </span>
-                <span>{ev.organizersShort || "ELLUSION × IEEE SB STB15661"}</span>
-              </div>
-            </div>
-
-            {/* RIGHT — Perforated Ticket Stub */}
-            <div className="pass-stub">
-              <span className="pass-preview-ribbon-wrap" aria-hidden="true">
-                <span className="pass-preview-ribbon">PREVIEW</span>
+        <div className="pp-split">
+          {/* ==================== LEFT HALF — Editorial Header + Compact Live Customizer ==================== */}
+          <div className="pp-left">
+            <div className="pp-head">
+              <span className="ribbon-tag gold">
+                <span>Live 3D Pass Studio</span>
               </span>
-              <div className="pass-stub-label">
-                {previewState === "pending" ? "PASS LOCKED" : "SCAN TO VERIFY"}
-              </div>
-              <div className="pass-stub-sub">
-                {previewState === "pending" ? "Opens With Registration" : "Sample QR · Preview Only"}
-              </div>
+              <h2 className="section-title pp-title">
+                <span className="light">Preview Your</span> Digital Pass
+              </h2>
+              <p className="pp-sub">
+                Personalize your official <strong>HackAstra 1.0</strong> badge live in 3D, inspect front &amp; back, and download in crisp 4K UHD.
+              </p>
+            </div>
 
-              {previewState === "pending" ? (
-                <div className="pass-qr-box pass-qr-locked">
-                  Your unique QR verification code appears here once registered.
-                </div>
-              ) : (
-                <div className="pass-qr-box pass-qr-sample">
-                  {qrUrl ? (
-                    <img src={qrUrl} alt="Sample preview QR code" />
+            <div className="pp-editor-card">
+              {/* Compact Photo Upload Row */}
+              <div className="pp-photo-row">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  style={{ display: "none" }}
+                  onChange={handlePhotoSelect}
+                />
+                <div className="pp-photo-thumb" aria-hidden="true">
+                  {formData.photoDataUrl ? (
+                    <img src={formData.photoDataUrl} alt="" />
                   ) : (
-                    <span style={{ fontSize: "0.78rem", color: "var(--wine)" }}>Preview QR…</span>
+                    <span>+</span>
                   )}
                 </div>
-              )}
-
-              <div className="pass-stub-code">
-                {previewState === "pending" ? "ID: PENDING" : "HA1-27-XXXXXX"}
+                <div className="pp-photo-meta">
+                  <button
+                    type="button"
+                    className="pp-upload-btn"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    ↑ {formData.photoDataUrl ? "Change Attendee Photo" : "Upload Attendee Photo"}
+                  </button>
+                  <span className="pp-micro">Stays on your device · Never uploaded</span>
+                </div>
+                {formData.photoDataUrl && (
+                  <button
+                    type="button"
+                    className="idcs-icon-btn"
+                    title="Remove photo"
+                    aria-label="Remove photo"
+                    onClick={() => setField("photoDataUrl", "")}
+                  >
+                    ✕
+                  </button>
+                )}
               </div>
 
-              <div className="pass-stub-date">{ev.displayDate || "26–27 FEB 2027"}</div>
+              <div className="pp-rule" />
+
+              {/* Compact 2-Column Live Fields (all 6 slots visible without scrolling!) */}
+              <div className="pp-grid">
+                <div className="pp-field">
+                  <label htmlFor="pp-name">Full Name</label>
+                  <input
+                    id="pp-name"
+                    className="idcs-input"
+                    maxLength={36}
+                    placeholder="e.g. Aarav Sharma"
+                    value={formData.name}
+                    onChange={(e) => setField("name", e.target.value)}
+                  />
+                </div>
+
+                <div className="pp-field">
+                  <label htmlFor="pp-id">Roll / Badge No.</label>
+                  <input
+                    id="pp-id"
+                    className="idcs-input"
+                    maxLength={24}
+                    placeholder="HA1-27-XXXXX"
+                    value={formData.participantId}
+                    onChange={(e) => setField("participantId", e.target.value)}
+                  />
+                </div>
+
+                <div className="pp-field full">
+                  <label htmlFor="pp-college">College / Institute</label>
+                  <input
+                    id="pp-college"
+                    className="idcs-input"
+                    maxLength={60}
+                    placeholder="GL Bajaj Group of Institutions, Mathura"
+                    value={formData.college}
+                    onChange={(e) => setField("college", e.target.value)}
+                  />
+                </div>
+
+                <div className="pp-field">
+                  <label htmlFor="pp-branch">Branch &amp; Year</label>
+                  <input
+                    id="pp-branch"
+                    className="idcs-input"
+                    maxLength={30}
+                    placeholder="CSE · 2nd Year"
+                    value={formData.branchYear}
+                    onChange={(e) => setField("branchYear", e.target.value)}
+                  />
+                </div>
+
+                <div className="pp-field">
+                  <label htmlFor="pp-track">Track</label>
+                  <select
+                    id="pp-track"
+                    className="idcs-select"
+                    value={formData.track}
+                    onChange={(e) => setField("track", e.target.value)}
+                  >
+                    <option value="">Select track</option>
+                    {CARD_TRACKS.map((t) => (
+                      <option key={t} value={t}>{t}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="pp-field full">
+                  <label htmlFor="pp-team">Team Name</label>
+                  <input
+                    id="pp-team"
+                    className="idcs-input"
+                    maxLength={28}
+                    placeholder="Not Assigned"
+                    value={formData.teamName}
+                    onChange={(e) => setField("teamName", e.target.value)}
+                  />
+                </div>
+              </div>
+
+              {/* Compact Primary Action Row */}
+              <div className="pp-actions">
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm pp-dl-btn"
+                  disabled={exporting}
+                  onClick={handleDownload4K}
+                >
+                  {exporting ? "Rendering 4K…" : "↓ Download 4K PNG"}
+                </button>
+                <button
+                  type="button"
+                  className="idcs-icon-btn pp-reset-btn"
+                  title="Reset preview"
+                  aria-label="Reset preview"
+                  onClick={handleReset}
+                >
+                  ↺
+                </button>
+              </div>
+
+              <div className="pp-links">
+                <Link to="/id-card">Open Fullscreen 3D Studio ↗</Link>
+                <span aria-hidden="true">·</span>
+                <Link to="/dashboard">Get Official Pass →</Link>
+              </div>
             </div>
           </div>
 
-          <div className="pass-actions">
-            <button type="button" className="btn btn-primary btn-sm" onClick={openWaitlist}>
-              Notify Me When Passes Open →
-            </button>
-            <Link to="/tracks" className="btn btn-outline btn-sm">
-              Explore Tracks →
-            </Link>
+          {/* ==================== RIGHT HALF — Full-Height Live HD 3D Lanyard Stage ==================== */}
+          <div className="pp-right">
+            <div className="pp-stage">
+              <div className="idcs-top-bar">
+                <div className="idcs-pill-row">
+                  <button
+                    type="button"
+                    className="idcs-glass-pill"
+                    onClick={() => stageRef.current?.replayDrop()}
+                  >
+                    ↻ Replay drop
+                  </button>
+                  <button
+                    type="button"
+                    className="idcs-glass-pill"
+                    onClick={() => stageRef.current?.flip()}
+                  >
+                    ⇄ {showingBack ? "Front" : "Back"}
+                  </button>
+                </div>
+                <span className="idcs-glass-pill pp-hd-chip" aria-hidden="true">
+                  {CARD_DIMENSIONS.label}
+                </span>
+              </div>
+
+              <IdCardStage3D
+                ref={stageRef}
+                data={activeData}
+                options={options}
+                dropOnMount={true}
+                onSideChange={setShowingBack}
+              />
+
+              <div className="idcs-bottom-bar" style={{ justifyContent: "center" }}>
+                <span className="idcs-hint">Drag to swing and stretch · Click to flip</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>

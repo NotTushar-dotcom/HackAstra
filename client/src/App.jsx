@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Navigate, Routes, Route } from "react-router-dom";
 import { SiteProvider } from "./context/SiteContext.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import Layout from "./components/Layout.jsx";
@@ -17,6 +17,7 @@ const ContactPage = lazy(() => import("./pages/ContactPage.jsx"));
 const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
 const AuthPage = lazy(() => import("./pages/AuthPage.jsx"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage.jsx"));
+const IdCardPage = lazy(() => import("./pages/IdCardPage.jsx"));
 const VerifyPage = lazy(() => import("./pages/VerifyPage.jsx"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage.jsx"));
 
@@ -41,6 +42,8 @@ export default function App() {
               <Route path="/login" element={<AuthPage defaultMode="login" />} />
               <Route path="/signup" element={<AuthPage defaultMode="signup" />} />
               <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/id-card" element={<IdCardPage />} />
+              <Route path="/pass-preview" element={<Navigate to="/id-card" replace />} />
               <Route path="/verify" element={<VerifyPage />} />
               <Route path="/verify/:code" element={<VerifyPage />} />
               <Route path="/team" element={<TeamPage />} />

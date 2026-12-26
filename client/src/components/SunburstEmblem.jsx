@@ -59,6 +59,8 @@ function SunburstEmblem() {
             <img
               src="/assets/img/logo.jpg"
               alt="HackAstra 1.0 — Kurukshetra of Code official emblem"
+              width="360"
+              height="360"
               decoding="async"
               onError={() => setLogoErr(true)}
             />
@@ -67,12 +69,12 @@ function SunburstEmblem() {
 
         {!viErr && (
           <div className="float-frame f1" aria-hidden="true">
-            <img src="/assets/img/vignette.webp" alt="" loading="lazy" decoding="async" onError={() => setViErr(true)} />
+            <img src="/assets/img/vignette.webp" alt="" width="106" height="106" loading="lazy" decoding="async" onError={() => setViErr(true)} />
           </div>
         )}
         {!chErr && (
           <div className="float-frame f2" aria-hidden="true">
-            <img src="/assets/img/chariot.webp" alt="" loading="lazy" decoding="async" onError={() => setChErr(true)} />
+            <img src="/assets/img/chariot.webp" alt="" width="126" height="126" loading="lazy" decoding="async" onError={() => setChErr(true)} />
           </div>
         )}
       </div>

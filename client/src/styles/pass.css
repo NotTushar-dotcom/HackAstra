@@ -1,12 +1,18 @@
 /* ============================================================
-   HackAstra 1.0 — Digital Hackathon ID Card / Event Ticket
-   Adapted natively to crimson / maroon / obsidian / gold / cream
+   HackAstra 1.0 — Official Digital Participant ID Card
+   Physical horizontal event credential ticket
+   Burgundy · Antique Gold · Cream · Obsidian
    ============================================================ */
 
 .pass-stage {
   perspective: 1400px;
-  max-width: 1020px;
+  max-width: 1000px;
   margin-inline: auto;
+}
+
+/* Wrapper holds soft elevation shadow safely around masked ticket notches */
+.pass-ticket-shadow {
+  filter: drop-shadow(0 18px 34px rgba(12, 3, 5, 0.58));
 }
 
 .pass-ticket {
@@ -14,32 +20,50 @@
   --my: 50%;
   --rx: 0deg;
   --ry: 0deg;
+  --stub-w: 276px;
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 290px;
-  border-radius: 26px;
+  grid-template-columns: minmax(0, 1fr) var(--stub-w);
+  border-radius: 20px;
   overflow: hidden;
   contain: layout style;
   transform: rotateX(var(--rx)) rotateY(var(--ry));
-  transition: transform 0.16s ease-out, box-shadow 0.22s ease;
-  box-shadow:
-    0 12px 0 rgba(24, 12, 7, 0.55),
-    0 28px 60px rgba(0, 0, 0, 0.58),
-    0 0 0 3px var(--gold);
-  border: 2px solid var(--obsidian);
+  transition: transform 0.16s ease-out;
+  background: var(--obsidian);
+  /* Precision die-cut semicircle ticket notches along the perforation */
+  -webkit-mask-image:
+    radial-gradient(circle 16px at calc(100% - var(--stub-w)) 0, transparent 15.5px, #000 16px),
+    radial-gradient(circle 16px at calc(100% - var(--stub-w)) 100%, transparent 15.5px, #000 16px);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(circle 16px at calc(100% - var(--stub-w)) 0, transparent 15.5px, #000 16px),
+    radial-gradient(circle 16px at calc(100% - var(--stub-w)) 100%, transparent 15.5px, #000 16px);
+  mask-composite: intersect;
 }
 
-.pass-ticket:hover {
-  box-shadow:
-    0 14px 0 rgba(24, 12, 7, 0.6),
-    0 34px 72px rgba(0, 0, 0, 0.65),
-    0 0 0 3px var(--goldl),
-    0 0 42px rgba(246, 207, 107, 0.26);
+/* Subtle warm foil sheen on desktop pointer hover */
+.pass-ticket::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    380px circle at var(--mx) var(--my),
+    rgba(246, 207, 107, 0.12),
+    rgba(255, 255, 255, 0.03) 42%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.24s ease;
+  z-index: 4;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .pass-ticket:hover {
     will-change: transform;
+  }
+  .pass-ticket:hover::after {
+    opacity: 1;
   }
 }
 
@@ -52,75 +76,59 @@
   }
 }
 
-/* Interactive holographic foil sheen */
-.pass-ticket::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    420px circle at var(--mx) var(--my),
-    rgba(246, 207, 107, 0.18),
-    rgba(255, 255, 255, 0.04) 40%,
-    transparent 68%
-  );
-  opacity: 0;
-  transition: opacity 0.28s ease;
-  z-index: 4;
-}
-
-.pass-ticket:hover::after {
-  opacity: 1;
-}
-
-/* Main left ticket body */
+/* ==================== LEFT SECTION — Burgundy Credential ==================== */
 .pass-main {
   position: relative;
-  padding: clamp(24px, 3.2vw, 38px);
+  padding: clamp(24px, 3vw, 34px) clamp(24px, 3.2vw, 38px);
   background:
-    radial-gradient(circle at 14% 8%, rgba(246, 207, 107, 0.18) 0%, transparent 45%),
-    radial-gradient(rgba(246, 207, 107, 0.08) 1.2px, transparent 1.2px),
-    linear-gradient(135deg, var(--obsidian) 0%, var(--maroon) 52%, #7a141b 100%);
-  background-size: auto, 22px 22px, auto;
+    radial-gradient(circle at 12% 10%, rgba(229, 169, 58, 0.14) 0%, transparent 48%),
+    radial-gradient(rgba(253, 241, 211, 0.045) 1px, transparent 1px),
+    linear-gradient(135deg, #210609 0%, #480a11 52%, #681018 100%);
+  background-size: auto, 18px 18px, auto;
   color: var(--cream);
+  border: 2px solid var(--gold);
+  border-right: 0;
+  border-radius: 20px 0 0 20px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  border-top: 8px solid var(--goldl);
+  justify-content: space-between;
+  gap: 18px;
 }
 
-.pass-main-inner-frame {
+/* Fine inner double-rule gold frame */
+.pass-main::before {
+  content: "";
   position: absolute;
-  inset: 14px;
-  border: 1.5px solid rgba(246, 207, 107, 0.26);
-  border-radius: 16px;
+  inset: 11px;
+  border: 1px solid rgba(246, 207, 107, 0.34);
+  border-radius: 12px;
   pointer-events: none;
 }
 
-.pass-header {
+.pass-top-row {
   position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding-bottom: 16px;
-  border-bottom: 1.5px solid rgba(246, 207, 107, 0.24);
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(246, 207, 107, 0.28);
 }
 
 .pass-brand {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .pass-logo-ring {
-  width: 62px;
-  height: 62px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
-  background: radial-gradient(circle, #fff 0%, var(--parchment) 72%, var(--cream) 100%);
-  border: 3px solid var(--goldl);
-  box-shadow: 0 0 0 3px var(--obsidian), 0 8px 18px rgba(0, 0, 0, 0.45);
+  background: var(--parchment);
+  border: 2px solid var(--goldl);
+  box-shadow: 0 0 0 2px var(--obsidian);
   overflow: hidden;
   display: grid;
   place-items: center;
@@ -135,261 +143,309 @@
   mix-blend-mode: multiply;
 }
 
-.pass-brand-title {
+.pass-brand-name {
   font-family: "Titan One", sans-serif;
-  font-size: clamp(1.3rem, 2.4vw, 1.75rem);
+  font-size: clamp(1.18rem, 2.1vw, 1.5rem);
+  letter-spacing: 0.03em;
+  line-height: 1.08;
   color: var(--goldl);
-  line-height: 1.05;
-  letter-spacing: 0.02em;
 }
 
-.pass-brand-sub {
+.pass-brand-tagline {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(253, 241, 211, 0.8);
+  margin-top: 2px;
+}
+
+.pass-heading-block {
+  text-align: right;
+}
+
+.pass-heading {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
   font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(253, 241, 211, 0.86);
-  margin-top: 3px;
+  color: var(--goldl);
 }
 
-.pass-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+.pass-edition {
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  border: 2px solid var(--goldl);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  color: rgba(253, 241, 211, 0.66);
+  margin-top: 2px;
 }
 
-.pass-status .dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
-  animation: pulse-dot 2s ease-in-out infinite;
-}
-
-.pass-status.pending { background: #7f4c12; color: #fff0c2; border-color: var(--gold); }
-.pass-status.registered { background: var(--blue); color: var(--cream); }
-.pass-status.team { background: #1e6b43; color: #eafff2; }
-
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.75); }
-}
-
-/* Participant Identity Block */
+/* Participant Identity */
 .pass-identity {
   position: relative;
 }
 
-.pass-kicker {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
-
 .pass-name {
-  margin: 4px 0 4px;
+  margin: 0;
   font-family: "Titan One", sans-serif;
   font-weight: 400;
-  font-size: clamp(1.85rem, 4.2vw, 3rem);
-  line-height: 1.05;
+  font-size: clamp(1.9rem, 3.9vw, 2.85rem);
+  line-height: 1.04;
+  letter-spacing: 0.01em;
   color: var(--cream);
-  text-shadow: 0 3px 0 var(--obsidian);
+  text-shadow: 0 2px 0 rgba(24, 12, 7, 0.65);
   word-break: break-word;
 }
 
-.pass-subline {
-  margin: 0;
-  font-size: 0.9rem;
-  color: rgba(253, 241, 211, 0.84);
+.pass-college {
+  margin: 6px 0 2px;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--goldl);
 }
 
-/* Metadata grid on pass */
-.pass-meta-grid {
+.pass-academic {
+  margin: 0;
+  font-size: 0.84rem;
+  color: rgba(253, 241, 211, 0.82);
+}
+
+/* Structured 3x2 Credential Fields Grid */
+.pass-details-grid {
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  background: rgba(24, 12, 7, 0.56);
-  border: 1.5px solid rgba(246, 207, 107, 0.28);
-  border-radius: 16px;
-  padding: 16px 18px;
+  gap: 14px 18px;
+  padding: 14px 16px;
+  background: rgba(20, 5, 7, 0.44);
+  border: 1px solid rgba(246, 207, 107, 0.28);
+  border-radius: 10px;
 }
 
 .pass-field-label {
-  font-size: 0.66rem;
+  font-size: 0.62rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: rgba(246, 207, 107, 0.82);
+  color: rgba(246, 207, 107, 0.78);
 }
 
 .pass-field-value {
   margin-top: 3px;
-  font-size: 0.96rem;
-  font-weight: 700;
+  font-size: 0.89rem;
+  font-weight: 600;
+  line-height: 1.28;
   color: var(--cream);
   word-break: break-word;
 }
 
 .pass-field-value.mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86rem;
   color: var(--goldl);
   letter-spacing: 0.04em;
 }
 
-.pass-id-copy {
+.pass-field-value.muted {
+  color: rgba(253, 241, 211, 0.56);
+  font-style: italic;
+  font-weight: 500;
+}
+
+.pass-id-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  background: none;
-  border: 0;
+  gap: 5px;
   padding: 0;
+  border: 0;
+  background: none;
   font: inherit;
   color: var(--goldl);
+  cursor: pointer;
   text-align: left;
 }
 
-.pass-id-copy:hover {
+.pass-id-btn:hover {
   text-decoration: underline;
 }
 
-.pass-footline {
+.pass-event-bar {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  font-size: 0.78rem;
-  color: rgba(253, 241, 211, 0.76);
+  gap: 8px 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(246, 207, 107, 0.22);
+  font-size: 0.76rem;
+  color: rgba(253, 241, 211, 0.82);
 }
 
-/* Right Stub with perforated divider & semicircle notches */
+.pass-event-bar strong {
+  color: var(--goldl);
+  font-weight: 600;
+}
+
+/* ==================== RIGHT SECTION — Cream QR Stub ==================== */
 .pass-stub {
   position: relative;
-  background: linear-gradient(170deg, var(--parchment) 0%, #f0dba8 100%);
+  background:
+    radial-gradient(rgba(90, 15, 22, 0.04) 1px, transparent 1px),
+    linear-gradient(170deg, #fdf5e1 0%, #f1e1bc 100%);
+  background-size: 14px 14px, auto;
   color: var(--obsidian);
-  border-top: 8px solid var(--crimson);
-  border-left: 3px dashed var(--bronze);
-  padding: 26px 22px;
+  border: 2px solid var(--gold);
+  border-left: 2px dashed rgba(138, 92, 34, 0.7);
+  border-radius: 0 20px 20px 0;
+  padding: 24px 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   text-align: center;
   gap: 12px;
 }
 
-/* Top & bottom semicircle ticket cutouts */
-.pass-stub::before,
-.pass-stub::after {
+/* Subtle gold hairline frame inside cream stub */
+.pass-stub::before {
   content: "";
   position: absolute;
-  left: -17px;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--crimson);
-  border: 2.5px solid var(--gold);
-  z-index: 5;
+  inset: 11px;
+  border: 1px solid rgba(160, 109, 34, 0.28);
+  border-radius: 12px;
+  pointer-events: none;
 }
 
-.pass-stub::before { top: -21px; }
-.pass-stub::after { bottom: -17px; }
+.pass-stub-brand {
+  position: relative;
+}
 
-.pass-stub-label {
+.pass-stub-title {
   font-family: "Titan One", sans-serif;
-  font-size: 0.98rem;
+  font-size: 0.96rem;
+  letter-spacing: 0.04em;
   color: var(--wine);
-  letter-spacing: 0.03em;
+  line-height: 1.1;
 }
 
 .pass-stub-sub {
-  font-size: 0.7rem;
+  font-size: 0.62rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--bronze);
-  margin-top: -8px;
+  margin-top: 3px;
 }
 
-.pass-qr-box {
-  width: 174px;
-  height: 174px;
-  border-radius: 16px;
-  background: #ffffff;
-  border: 3px solid var(--obsidian);
-  box-shadow: 0 5px 0 var(--edge);
+.pass-qr-link {
+  position: relative;
+  display: block;
+  width: 164px;
+  height: 164px;
   padding: 8px;
-  display: grid;
-  place-items: center;
+  background: #ffffff;
+  border: 2px solid var(--wine);
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(59, 8, 13, 0.14);
+  transition: transform 0.18s ease;
 }
 
-.pass-qr-box img {
+.pass-qr-link:hover {
+  transform: scale(1.025);
+}
+
+.pass-qr-link img {
   width: 100%;
   height: 100%;
   image-rendering: pixelated;
 }
 
 .pass-qr-locked {
-  background: repeating-linear-gradient(
-    -45deg,
-    rgba(90, 15, 22, 0.08),
-    rgba(90, 15, 22, 0.08) 10px,
-    rgba(229, 169, 58, 0.12) 10px,
-    rgba(229, 169, 58, 0.12) 20px
-  );
+  position: relative;
+  width: 164px;
+  height: 164px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--bronze);
+  background: rgba(90, 15, 22, 0.05);
   color: var(--wine);
-  font-size: 0.8rem;
-  font-weight: 700;
+  display: grid;
+  place-items: center;
   padding: 16px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.pass-stub-id-block {
+  position: relative;
+}
+
+.pass-stub-id-label {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--bronze);
 }
 
 .pass-stub-code {
+  margin-top: 2px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   font-weight: 700;
+  letter-spacing: 0.05em;
   color: var(--obsidian);
 }
 
 .pass-stub-date {
+  position: relative;
   width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
   background: var(--maroon);
   color: var(--goldl);
-  border-radius: 10px;
-  padding: 8px 12px;
+  border: 1px solid var(--gold);
+  font-size: 0.72rem;
   font-weight: 700;
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
-/* Action Toolbar beneath ticket */
+/* Pending registration panel inside left body */
+.pass-pending-box {
+  position: relative;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: rgba(20, 5, 7, 0.44);
+  border: 1px solid rgba(246, 207, 107, 0.28);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.pass-pending-box p {
+  margin: 0;
+  max-width: 440px;
+  font-size: 0.88rem;
+  color: rgba(253, 241, 211, 0.88);
+}
+
+/* Actions Toolbar Beneath Ticket */
 .pass-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  align-items: center;
   gap: 10px;
-  margin-top: 24px;
+  margin-top: 22px;
 }
 
-/* Invitation shimmer for State 1 (Not Registered) */
-.pass-ticket.state-pending .pass-main {
-  background:
-    radial-gradient(circle at 80% 20%, rgba(47, 74, 168, 0.28) 0%, transparent 48%),
-    linear-gradient(135deg, #1b0d09 0%, #4b1017 100%);
-}
-
-/* Verified / Invalid stamp on /verify */
+/* Verification Stamps (/verify) */
 .verify-stamp {
   display: inline-flex;
   align-items: center;
@@ -406,107 +462,33 @@
 .verify-stamp.valid { background: #1e6b43; color: #eafff2; }
 .verify-stamp.invalid { background: #a82026; color: #fff; }
 
-/* Preview / Sneak Peek Controls & Badges */
-.pass-preview-controls {
-  display: grid;
-  gap: 14px;
-  justify-items: center;
-  margin-bottom: 28px;
-}
-
-.pass-preview-inputs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  max-width: 560px;
-}
-
-.pass-preview-inputs .search-input {
-  flex: 1 1 220px;
-  min-width: 0;
-}
-
-.pass-preview-note {
-  margin: 0;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: rgba(253, 241, 211, 0.78);
-  text-align: center;
-}
-
-.pass-sample-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 11px;
-  border-radius: 999px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  background: rgba(246, 207, 107, 0.18);
-  color: var(--goldl);
-  border: 1.5px dashed var(--goldl);
-}
-
-.pass-preview-ribbon-wrap {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 110px;
-  height: 110px;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.pass-preview-ribbon {
-  position: absolute;
-  top: 18px;
-  right: -34px;
-  width: 132px;
-  padding: 4px 0;
-  background: var(--goldl);
-  color: var(--obsidian);
-  border-block: 1.5px solid var(--obsidian);
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-align: center;
-  transform: rotate(38deg);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
-  pointer-events: none;
-}
-
-.pass-qr-sample {
-  border-style: dashed;
-  opacity: 0.92;
-}
-
-/* Responsive — vertical ticket stack on mobile */
-@media (max-width: 860px) {
+/* Responsive — Vertical ticket fold on mobile */
+@media (max-width: 840px) {
   .pass-ticket {
     grid-template-columns: 1fr;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .pass-main {
+    border-right: 2px solid var(--gold);
+    border-bottom: 0;
+    border-radius: 20px 20px 0 0;
   }
   .pass-stub {
-    border-left: 0;
-    border-top: 3px dashed var(--bronze);
+    border-left: 2px solid var(--gold);
+    border-top: 2px dashed rgba(138, 92, 34, 0.7);
+    border-radius: 0 0 20px 20px;
   }
-  .pass-stub::before,
-  .pass-stub::after {
-    top: -17px;
-    bottom: auto;
+  .pass-heading-block {
+    text-align: left;
   }
-  .pass-stub::before { left: -17px; }
-  .pass-stub::after { left: auto; right: -17px; }
-  .pass-meta-grid {
+  .pass-details-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 520px) {
-  .pass-meta-grid {
+  .pass-details-grid {
     grid-template-columns: 1fr;
   }
 }

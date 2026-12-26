@@ -21,13 +21,15 @@ export default function Layout({ children }) {
     window.scrollTo(0, 0);
   }, [pathname, hash]);
 
+  const isStudioRoute = pathname === "/id-card" || pathname === "/pass-preview";
+
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${isStudioRoute ? "studio-mode" : ""}`}>
       <a className="skip-link" href="#main">Skip to content</a>
-      <DotCanvas />
-      <Navbar />
+      {!isStudioRoute && <DotCanvas />}
+      {!isStudioRoute && <Navbar />}
       <main id="main">{children}</main>
-      <Footer />
+      {!isStudioRoute && <Footer />}
       <WaitlistModal />
       {toast && (
         <div className="toast" role="status" aria-live="polite">

@@ -35,11 +35,11 @@ export default function Navbar() {
     ) : (
       <Link
         className={`btn btn-primary ${mobile ? "" : "btn-sm btn-hide-sm"}`}
-        to="/#pass-preview"
+        to="/id-card"
         style={mobile ? { justifyContent: "center", marginTop: 8 } : undefined}
         onClick={close}
       >
-        {mobile ? "Preview Your Digital Pass ↗" : "Pass Preview ↗"}
+        {mobile ? "Preview 3D Digital Pass ↗" : "Pass Preview ↗"}
       </Link>
     );
 
@@ -104,6 +104,10 @@ export default function Navbar() {
                 <span>→</span>
               </NavLink>
             ))}
+            <NavLink to="/id-card" onClick={close}>
+              <span>3D ID Card Studio</span>
+              <span>🪪</span>
+            </NavLink>
             <NavLink to="/verify" onClick={close}>
               <span>Verify Pass</span>
               <span>✓</span>

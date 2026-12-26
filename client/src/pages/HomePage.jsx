@@ -66,7 +66,7 @@ export default function HomePage() {
             </p>
 
             <div className="hero-ctas">
-              <Link className="btn btn-primary" to="/#pass-preview">
+              <Link className="btn btn-primary" to="/id-card">
                 Preview Digital Pass <span className="btn-arrow" aria-hidden="true">↗</span>
               </Link>
               <Link className="btn btn-cream" to="/sponsors#inquire">Become a Sponsor</Link>
