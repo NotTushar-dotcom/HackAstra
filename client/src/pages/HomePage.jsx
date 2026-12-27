@@ -80,16 +80,10 @@ export default function HomePage() {
             </h1>
 
             <p className="hero-sub">
-              An independent <b>24-hour national hackathon</b> where India's sharpest builders converge in Mathura to build, innovate, and ship real-world impact.
+              An independent <strong>24-hour national hackathon</strong> where India's sharpest builders converge in Mathura to build, innovate, and ship real-world impact.
             </p>
 
             <FlipClock targetISO={ev.startISO} />
-
-            <p className="hero-meta">
-              <span>Starts {formattedDate}</span>
-              <em>·</em>
-              <span>{ev.venueName || "GL Bajaj Group of Institutions"}, Mathura</span>
-            </p>
 
             <div className="hero-reg-flow" aria-label="Mandatory registration steps">
               <div className="hero-reg-steps">
@@ -141,23 +135,25 @@ export default function HomePage() {
                 <span className={`hero-reg-dot ${anyRegLive ? "live" : ""}`} aria-hidden="true" />
                 {anyRegLive
                   ? "Complete both steps to confirm your seat & swag kit."
-                  : "Complete both steps when links go live · Both required."}
+                  : "Both steps required when links go live."}
               </p>
             </div>
 
-            <div className="hero-secondary-links">
-              <Link className="hero-text-link" to="/tracks">Explore Tracks <span aria-hidden="true">→</span></Link>
-              <span className="hero-link-sep" aria-hidden="true">·</span>
-              <Link className="hero-text-link" to="/sponsors#inquire">Become a Sponsor <span aria-hidden="true">↗</span></Link>
-            </div>
-
-            <div className="hero-hosts">
-              <span>Organized by</span>
-              <strong>ELLUSION</strong>
-              <span>×</span>
-              <strong>GL Bajaj, Mathura</strong>
-              <span>·</span>
-              <strong>IEEE SB STB15661</strong>
+            <div className="hero-foot-meta">
+              <p className="hero-meta">
+                <span>{formattedDate}</span>
+                <em>·</em>
+                <span>{ev.venueName || "GL Bajaj Group of Institutions"}, Mathura</span>
+              </p>
+              <div className="hero-foot-row">
+                <span className="hero-hosts">
+                  <strong>ELLUSION</strong> × <strong>IEEE SB STB15661</strong>
+                </span>
+                <span className="hero-link-sep" aria-hidden="true">|</span>
+                <Link className="hero-text-link" to="/tracks">Explore Tracks →</Link>
+                <span className="hero-link-sep" aria-hidden="true">·</span>
+                <Link className="hero-text-link" to="/sponsors#inquire">Sponsor Us ↗</Link>
+              </div>
             </div>
           </div>
 

@@ -21,8 +21,26 @@ export const EVENT_CONFIG_SEED = {
     organizersFull: "ELLUSION × GL Bajaj Group of Institutions · IEEE Student Branch STB15661",
     email: "ellusion@glbajajgroup.org",
     sponsorEmail: "ellusion@glbajajgroup.org",
-    registrationOpen: false,
-    registrationUrl: "",
+    registrationOpen: true,
+    registrationUrl: "https://unstop.com/p/hackastra10-ellusion-the-technical-society-1870235",
+    registrationPlatforms: [
+      {
+        id: "participate",
+        step: "01",
+        name: "Register to Participate",
+        badge: "",
+        url: "https://unstop.com/p/hackastra10-ellusion-the-technical-society-1870235",
+        variant: "gold",
+      },
+      {
+        id: "goodies",
+        step: "02",
+        name: "Unlock Your Goodies",
+        badge: "Mandatory",
+        url: "https://www.growth-loop.in/?page=events&ev=7d47718e-df97-49ad-8047-ccc7aee54cfa&ref=secretory-a70e2b",
+        variant: "cream",
+      },
+    ],
     prospectusUrl: "/assets/prospectus.pdf",
   },
   socials: {
